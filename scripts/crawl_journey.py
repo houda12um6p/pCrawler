@@ -64,7 +64,7 @@ def discover_buttons(page):
     return button_ids, button_texts
 
 
-def explore_path(browser, monitor_script, url, path):
+def explore_path(browser, monitor_script, url, path, headed):
     context = None
     transitions_executed = 0
 
@@ -96,6 +96,8 @@ def explore_path(browser, monitor_script, url, path):
             event_boundary = len(replay_events)
             source_url = current_url
             source_document_id = document_id
+            if headed:
+                print(f"Executing action: {button_id}")
             page.locator(button_selector(button_id)).click()
             page.wait_for_load_state("networkidle")
             transitions_executed += 1
@@ -217,6 +219,8 @@ def parse_arguments():
     parser.add_argument("--strategy", choices=["bfs", "random", "novelty", "fp_guided", "agent"], default="bfs")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-expansions", type=int)
+    parser.add_argument("--headed", action="store_true")
+    parser.add_argument("--slow-mo", type=int, default=0)
     return parser.parse_args()
 
 
@@ -225,7 +229,7 @@ def validate_arguments(args):
 
     if parsed_url.scheme != "http" or parsed_url.hostname != "127.0.0.1" or parsed_url.port != 8000:
         raise SystemExit("Crawler URLs must use http://127.0.0.1:8000")
-    if args.max_depth < 0 or args.max_states < 1 or (args.max_expansions is not None and args.max_expansions < 1):
+    if args.max_depth < 0 or args.max_states < 1 or args.slow_mo < 0 or (args.max_expansions is not None and args.max_expansions < 1):
         raise SystemExit("Crawler limits must be positive")
 
 
@@ -275,7 +279,7 @@ def main():
     started_at = time.perf_counter()
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(headless=not args.headed, slow_mo=args.slow_mo)
         try:
             while frontier:
                 if args.max_expansions is not None and expansions_attempted >= args.max_expansions:
@@ -377,12 +381,16 @@ def main():
                     entry = frontier.pop(decision["selected_candidate_index"])
                     decision["chosen_path"] = entry["path"]
                     agent_decisions.append(decision)
+                    if args.headed:
+                        print(f"Agent selected candidate {decision['selected_candidate_index']}: {entry['path']}")
 
                 path = entry["path"]
+                if args.headed:
+                    print(f"Selected path: {path}")
                 exploration_order.append(path)
                 expansions_attempted += 1
 
-                state, error, executed_transitions = explore_path(browser, monitor_script, args.url, path)
+                state, error, executed_transitions = explore_path(browser, monitor_script, args.url, path, args.headed)
                 transitions_attempted += executed_transitions
 
                 if error:

@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agents.exploration_agent import request_decision
+from agents.exploration_agent import load_configuration, request_decision
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +80,8 @@ def test_response_handling(environment):
     configuration = {
         "base_url": environment["PCRAWLER_LLM_BASE_URL"],
         "model": environment["PCRAWLER_LLM_MODEL"],
-        "api_key": ""
+        "api_key": "",
+        "timeout": 15.0
     }
     candidates = [{
         "index": 0,
@@ -121,6 +122,51 @@ def test_response_handling(environment):
     MockHandler.response_decision = None
 
 
+def test_timeout_configuration(environment):
+    original_timeout = os.environ.get("PCRAWLER_LLM_TIMEOUT")
+    original_base_url = os.environ.get("PCRAWLER_LLM_BASE_URL")
+    original_model = os.environ.get("PCRAWLER_LLM_MODEL")
+
+    try:
+        os.environ["PCRAWLER_LLM_BASE_URL"] = environment["PCRAWLER_LLM_BASE_URL"]
+        os.environ["PCRAWLER_LLM_MODEL"] = environment["PCRAWLER_LLM_MODEL"]
+        os.environ.pop("PCRAWLER_LLM_TIMEOUT", None)
+
+        if load_configuration()["timeout"] != 15.0:
+            raise SystemExit("Default LLM timeout is not 15 seconds")
+
+        os.environ["PCRAWLER_LLM_TIMEOUT"] = "60"
+        if load_configuration()["timeout"] != 60.0:
+            raise SystemExit("Custom LLM timeout was not applied")
+
+        os.environ["PCRAWLER_LLM_TIMEOUT"] = "1.5"
+        if load_configuration()["timeout"] != 1.5:
+            raise SystemExit("Decimal LLM timeout was not applied")
+
+        for value in ["0", "-1", "invalid", "nan", "inf", "301"]:
+            os.environ["PCRAWLER_LLM_TIMEOUT"] = value
+            try:
+                load_configuration()
+            except RuntimeError as error:
+                if "PCRAWLER_LLM_TIMEOUT" not in str(error):
+                    raise SystemExit("Invalid timeout error was not actionable")
+            else:
+                raise SystemExit(f"Invalid timeout was accepted: {value}")
+    finally:
+        if original_timeout is None:
+            os.environ.pop("PCRAWLER_LLM_TIMEOUT", None)
+        else:
+            os.environ["PCRAWLER_LLM_TIMEOUT"] = original_timeout
+        if original_base_url is None:
+            os.environ.pop("PCRAWLER_LLM_BASE_URL", None)
+        else:
+            os.environ["PCRAWLER_LLM_BASE_URL"] = original_base_url
+        if original_model is None:
+            os.environ.pop("PCRAWLER_LLM_MODEL", None)
+        else:
+            os.environ["PCRAWLER_LLM_MODEL"] = original_model
+
+
 def main():
     OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
     mock_server = HTTPServer(("127.0.0.1", 0), MockHandler)
@@ -133,6 +179,7 @@ def main():
     invalid_output = OUTPUT_DIRECTORY / "invalid_agent.json"
 
     try:
+        test_timeout_configuration(environment)
         test_response_handling(environment)
         MockHandler.invalid = False
         MockHandler.requests = []

@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import socket
 import time
@@ -15,6 +16,7 @@ def load_configuration():
     base_url = os.environ.get("PCRAWLER_LLM_BASE_URL", "").strip()
     model = os.environ.get("PCRAWLER_LLM_MODEL", "").strip()
     api_key = os.environ.get("PCRAWLER_LLM_API_KEY", "")
+    timeout_value = os.environ.get("PCRAWLER_LLM_TIMEOUT", "").strip()
 
     if not base_url or not model:
         raise RuntimeError(
@@ -28,7 +30,17 @@ def load_configuration():
     if parsed_url.hostname not in LOCAL_HOSTS and os.environ.get("PCRAWLER_ALLOW_REMOTE_LLM") != "1":
         raise RuntimeError("Set PCRAWLER_ALLOW_REMOTE_LLM=1 before using a remote LLM endpoint")
 
-    return {"base_url": base_url.rstrip("/"), "model": model, "api_key": api_key}
+    if timeout_value:
+        try:
+            timeout = float(timeout_value)
+        except ValueError as error:
+            raise RuntimeError("PCRAWLER_LLM_TIMEOUT must be a positive finite number no greater than 300 seconds") from error
+        if not math.isfinite(timeout) or timeout <= 0 or timeout > 300:
+            raise RuntimeError("PCRAWLER_LLM_TIMEOUT must be a positive finite number no greater than 300 seconds")
+    else:
+        timeout = 15.0
+
+    return {"base_url": base_url.rstrip("/"), "model": model, "api_key": api_key, "timeout": timeout}
 
 
 def endpoint_url(base_url):
@@ -87,7 +99,7 @@ def request_decision(configuration, candidates, remaining_budget):
     )
 
     try:
-        with urlopen(request, timeout=15) as response:
+        with urlopen(request, timeout=configuration["timeout"]) as response:
             response_body = response.read().decode("utf-8")
     except HTTPError as error:
         raise RuntimeError(f"LLM HTTP error: {error.code}") from error

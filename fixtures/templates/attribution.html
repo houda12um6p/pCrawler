@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pCrawler Attribution Test</title>
+</head>
+<body>
+  <main>
+    <section id="homeState" class="state">
+      <h1>Attribution Home</h1>
+      <button id="openPanel" type="button">Open Panel</button>
+    </section>
+    <section id="panelState" class="state" hidden>
+      <h1>Attribution Panel</h1>
+      <button id="openDetails" type="button">Open Details</button>
+      <button id="openAnalysis" type="button">Open Analysis</button>
+    </section>
+    <section id="detailsState" class="state" hidden>
+      <h1>Attribution Details</h1>
+      <p>Details displayed.</p>
+    </section>
+    <section id="analysisState" class="state" hidden>
+      <h1>Attribution Analysis</h1>
+      <p>Analysis displayed.</p>
+    </section>
+  </main>
+  <script>
+    const states = document.querySelectorAll(".state");
+    const openPanel = document.getElementById("openPanel");
+    const openDetails = document.getElementById("openDetails");
+    const openAnalysis = document.getElementById("openAnalysis");
+
+    function showState(stateId) {
+      states.forEach((state) => {
+        state.hidden = state.id !== stateId;
+      });
+    }
+
+    openPanel.addEventListener("click", () => {
+      showState("panelState");
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.fillText("Attribution Panel", 10, 20);
+      canvas.toDataURL();
+    });
+
+    openDetails.addEventListener("click", () => {
+      showState("detailsState");
+    });
+
+    openAnalysis.addEventListener("click", () => {
+      showState("analysisState");
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.fillStyle = "#4a90e2";
+      context.fillRect(0, 0, 20, 20);
+      context.getImageData(0, 0, 20, 20);
+    });
+  </script>
+</body>
+</html>

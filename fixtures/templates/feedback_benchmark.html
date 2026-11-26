@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pCrawler Feedback Benchmark</title>
+</head>
+<body>
+  <main>
+    <section id="homeState" class="state">
+      <h1>Benchmark Home</h1>
+      <button id="openCatalog" type="button">Catalog</button>
+      <button id="openAccount" type="button">Account</button>
+      <button id="openHelp" type="button">Help</button>
+      <button id="openStudio" type="button">Studio</button>
+    </section>
+    <section id="catalogState" class="state" hidden>
+      <h1>Catalog</h1>
+      <button id="openCatalogPreview" type="button">Preview</button>
+      <button id="openCatalogComparison" type="button">Compare</button>
+      <button id="catalogBackHome" type="button">Back Home</button>
+    </section>
+    <section id="accountState" class="state" hidden>
+      <h1>Account</h1>
+      <button id="openAccountSettings" type="button">Settings</button>
+      <button id="openAccountAssistance" type="button">Assistance</button>
+      <button id="accountBackHome" type="button">Back Home</button>
+    </section>
+    <section id="helpState" class="state" hidden>
+      <h1>Help</h1>
+      <button id="openHelpFaq" type="button">FAQ</button>
+      <button id="openHelpContact" type="button">Contact</button>
+      <button id="helpBackHome" type="button">Back Home</button>
+    </section>
+    <section id="studioState" class="state" hidden>
+      <h1>Studio</h1>
+      <button id="openStudioEditor" type="button">Editor</button>
+      <button id="openStudioTemplates" type="button">Templates</button>
+      <button id="studioBackHome" type="button">Back Home</button>
+    </section>
+    <section id="catalogPreviewState" class="state" hidden>
+      <h1>Catalog Preview</h1>
+      <p>Preview displayed.</p>
+    </section>
+    <section id="catalogComparisonState" class="state" hidden>
+      <h1>Catalog Comparison</h1>
+      <button id="generateCatalogResult" type="button">Generate Result</button>
+    </section>
+    <section id="accountSettingsState" class="state" hidden>
+      <h1>Account Settings</h1>
+      <button id="openPrivacyDetails" type="button">Privacy Details</button>
+    </section>
+    <section id="accountAssistanceState" class="state" hidden>
+      <h1>Account Assistance</h1>
+      <p>Assistance displayed.</p>
+    </section>
+    <section id="helpFaqState" class="state" hidden>
+      <h1>Help FAQ</h1>
+      <button id="runHelpDiagnostics" type="button">Run Diagnostics</button>
+    </section>
+    <section id="helpContactState" class="state" hidden>
+      <h1>Help Contact</h1>
+      <p>Contact information displayed.</p>
+    </section>
+    <section id="studioEditorState" class="state" hidden>
+      <h1>Studio Editor</h1>
+      <button id="exportStudio" type="button">Export</button>
+    </section>
+    <section id="studioTemplatesState" class="state" hidden>
+      <h1>Studio Templates</h1>
+      <p>Templates displayed.</p>
+    </section>
+    <section id="catalogResultState" class="state" hidden>
+      <h1>Catalog Result</h1>
+      <p>Result generated.</p>
+    </section>
+    <section id="privacyDetailsState" class="state" hidden>
+      <h1>Account Privacy Details</h1>
+      <p>Privacy details displayed.</p>
+    </section>
+    <section id="helpDiagnosticsState" class="state" hidden>
+      <h1>Help Diagnostics</h1>
+      <p>Diagnostics completed.</p>
+    </section>
+    <section id="studioExportState" class="state" hidden>
+      <h1>Studio Export</h1>
+      <p id="studioExportResult"></p>
+    </section>
+  </main>
+  <script>
+    const states = document.querySelectorAll(".state");
+
+    function showState(stateId) {
+      states.forEach((state) => {
+        state.hidden = state.id !== stateId;
+      });
+    }
+
+    function runPixelRead(text) {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.fillText(text, 10, 20);
+      context.getImageData(0, 0, 20, 20);
+    }
+
+    function runDataUrl(text) {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.fillText(text, 10, 20);
+      canvas.toDataURL();
+    }
+
+    document.getElementById("openCatalog").addEventListener("click", () => {
+      showState("catalogState");
+      runPixelRead("Catalog");
+    });
+
+    document.getElementById("openAccount").addEventListener("click", () => {
+      showState("accountState");
+    });
+
+    document.getElementById("openHelp").addEventListener("click", () => {
+      showState("helpState");
+    });
+
+    document.getElementById("openStudio").addEventListener("click", () => {
+      showState("studioState");
+      runDataUrl("Studio");
+    });
+
+    document.getElementById("openCatalogPreview").addEventListener("click", () => {
+      showState("catalogPreviewState");
+    });
+
+    document.getElementById("openCatalogComparison").addEventListener("click", () => {
+      showState("catalogComparisonState");
+    });
+
+    document.getElementById("catalogBackHome").addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    document.getElementById("openAccountSettings").addEventListener("click", () => {
+      showState("accountSettingsState");
+    });
+
+    document.getElementById("openAccountAssistance").addEventListener("click", () => {
+      showState("accountAssistanceState");
+    });
+
+    document.getElementById("accountBackHome").addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    document.getElementById("openHelpFaq").addEventListener("click", () => {
+      showState("helpFaqState");
+    });
+
+    document.getElementById("openHelpContact").addEventListener("click", () => {
+      showState("helpContactState");
+    });
+
+    document.getElementById("helpBackHome").addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    document.getElementById("openStudioEditor").addEventListener("click", () => {
+      showState("studioEditorState");
+    });
+
+    document.getElementById("openStudioTemplates").addEventListener("click", () => {
+      showState("studioTemplatesState");
+    });
+
+    document.getElementById("studioBackHome").addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    document.getElementById("generateCatalogResult").addEventListener("click", () => {
+      showState("catalogResultState");
+      runPixelRead("Catalog Result");
+    });
+
+    document.getElementById("openPrivacyDetails").addEventListener("click", () => {
+      showState("privacyDetailsState");
+    });
+
+    document.getElementById("runHelpDiagnostics").addEventListener("click", () => {
+      showState("helpDiagnosticsState");
+      runDataUrl("Help Diagnostics");
+    });
+
+    document.getElementById("exportStudio").addEventListener("click", () => {
+      const result = document.getElementById("studioExportResult");
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl");
+
+      showState("studioExportState");
+
+      if (!gl) {
+        result.textContent = "WebGL unavailable";
+        return;
+      }
+
+      gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      result.textContent = "Export completed.";
+    });
+  </script>
+</body>
+</html>

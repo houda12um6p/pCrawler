@@ -1,0 +1,110 @@
+{
+  "url_path": "/feedback-benchmark",
+  "states": [
+    {
+      "heading": "Benchmark Home",
+      "expected_path": []
+    },
+    {
+      "heading": "Catalog",
+      "expected_path": ["openCatalog"]
+    },
+    {
+      "heading": "Account",
+      "expected_path": ["openAccount"]
+    },
+    {
+      "heading": "Help",
+      "expected_path": ["openHelp"]
+    },
+    {
+      "heading": "Studio",
+      "expected_path": ["openStudio"]
+    },
+    {
+      "heading": "Catalog Preview",
+      "expected_path": ["openCatalog", "openCatalogPreview"]
+    },
+    {
+      "heading": "Catalog Comparison",
+      "expected_path": ["openCatalog", "openCatalogComparison"]
+    },
+    {
+      "heading": "Account Settings",
+      "expected_path": ["openAccount", "openAccountSettings"]
+    },
+    {
+      "heading": "Account Assistance",
+      "expected_path": ["openAccount", "openAccountAssistance"]
+    },
+    {
+      "heading": "Help FAQ",
+      "expected_path": ["openHelp", "openHelpFaq"]
+    },
+    {
+      "heading": "Help Contact",
+      "expected_path": ["openHelp", "openHelpContact"]
+    },
+    {
+      "heading": "Studio Editor",
+      "expected_path": ["openStudio", "openStudioEditor"]
+    },
+    {
+      "heading": "Studio Templates",
+      "expected_path": ["openStudio", "openStudioTemplates"]
+    },
+    {
+      "heading": "Catalog Result",
+      "expected_path": ["openCatalog", "openCatalogComparison", "generateCatalogResult"]
+    },
+    {
+      "heading": "Account Privacy Details",
+      "expected_path": ["openAccount", "openAccountSettings", "openPrivacyDetails"]
+    },
+    {
+      "heading": "Help Diagnostics",
+      "expected_path": ["openHelp", "openHelpFaq", "runHelpDiagnostics"]
+    },
+    {
+      "heading": "Studio Export",
+      "expected_path": ["openStudio", "openStudioEditor", "exportStudio"]
+    }
+  ],
+  "api_observations": [
+    {
+      "heading": "Catalog",
+      "expected_api": "CanvasRenderingContext2D.prototype.getImageData",
+      "expected_trigger_path": ["openCatalog"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "benign_graphics"
+    },
+    {
+      "heading": "Studio",
+      "expected_api": "HTMLCanvasElement.prototype.toDataURL",
+      "expected_trigger_path": ["openStudio"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "synthetic_fingerprinting_test"
+    },
+    {
+      "heading": "Catalog Result",
+      "expected_api": "CanvasRenderingContext2D.prototype.getImageData",
+      "expected_trigger_path": ["openCatalog", "openCatalogComparison", "generateCatalogResult"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "benign_graphics"
+    },
+    {
+      "heading": "Help Diagnostics",
+      "expected_api": "HTMLCanvasElement.prototype.toDataURL",
+      "expected_trigger_path": ["openHelp", "openHelpFaq", "runHelpDiagnostics"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "synthetic_fingerprinting_test"
+    },
+    {
+      "heading": "Studio Export",
+      "expected_api": "WebGLRenderingContext.prototype.getParameter",
+      "expected_trigger_path": ["openStudio", "openStudioEditor", "exportStudio"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "hardware_query_test"
+    }
+  ]
+}

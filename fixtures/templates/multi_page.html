@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi Page Home</title>
+</head>
+<body>
+  <main>
+    <h1>Multi Page Home</h1>
+    <button id="openProducts" type="button">Open Products</button>
+  </main>
+  <script>
+    document.getElementById("openProducts").addEventListener("click", () => {
+      window.location.assign("/multi-page/products");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pCrawler Branching Test</title>
+</head>
+<body>
+  <main>
+    <section id="homeState" class="state">
+      <h1>Welcome to the Store</h1>
+      <button id="browseProducts" type="button">Browse Products</button>
+      <button id="aboutStore" type="button">About</button>
+      <button id="getHelp" type="button">Help</button>
+    </section>
+    <section id="productsState" class="state" hidden>
+      <h1>Product Details</h1>
+      <button id="compareProducts" type="button">Compare</button>
+      <button id="viewSpecs" type="button">Specifications</button>
+      <button id="backHome" type="button">Back to Home</button>
+    </section>
+    <section id="aboutState" class="state" hidden>
+      <h1>About Store</h1>
+      <button id="backHome" type="button">Back to Home</button>
+    </section>
+    <section id="helpState" class="state" hidden>
+      <h1>Help Center</h1>
+      <button id="backHome" type="button">Back to Home</button>
+    </section>
+    <section id="comparisonState" class="state" hidden>
+      <h1>Product Comparison</h1>
+      <p>Comparison completed!</p>
+      <button id="backHome" type="button">Back to Home</button>
+    </section>
+    <section id="specificationsState" class="state" hidden>
+      <h1>Product Specifications</h1>
+      <p>Lightweight product with a durable finish.</p>
+      <button id="backHome" type="button">Back to Home</button>
+    </section>
+  </main>
+  <script>
+    const states = document.querySelectorAll(".state");
+    const browseProducts = document.getElementById("browseProducts");
+    const aboutStore = document.getElementById("aboutStore");
+    const getHelp = document.getElementById("getHelp");
+    const compareProducts = document.getElementById("compareProducts");
+    const viewSpecs = document.getElementById("viewSpecs");
+    const backHomeButtons = document.querySelectorAll("button[id='backHome']");
+
+    function showState(stateId) {
+      states.forEach((state) => {
+        state.hidden = state.id !== stateId;
+      });
+    }
+
+    browseProducts.addEventListener("click", () => {
+      showState("productsState");
+    });
+
+    aboutStore.addEventListener("click", () => {
+      showState("aboutState");
+    });
+
+    getHelp.addEventListener("click", () => {
+      showState("helpState");
+    });
+
+    compareProducts.addEventListener("click", () => {
+      showState("comparisonState");
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.font = "20px Arial";
+      context.fillText("pCrawler Comparison", 10, 30);
+      canvas.toDataURL();
+    });
+
+    viewSpecs.addEventListener("click", () => {
+      showState("specificationsState");
+    });
+
+    backHomeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        showState("homeState");
+      });
+    });
+  </script>
+</body>
+</html>

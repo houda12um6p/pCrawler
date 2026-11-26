@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pCrawler Research Store</title>
+</head>
+<body>
+  <main>
+    <section id="homeState" class="state">
+      <h1>Research Store</h1>
+      <button id="openProducts" type="button">Products</button>
+      <button id="openSupport" type="button">Support</button>
+      <button id="openGallery" type="button">Gallery</button>
+    </section>
+    <section id="productsState" class="state" hidden>
+      <h1>Research Products</h1>
+      <button id="openComparison" type="button">Compare</button>
+      <button id="openSpecifications" type="button">Specifications</button>
+      <button id="openViewer" type="button">3D Viewer</button>
+      <button id="productsBackHome" type="button">Back Home</button>
+    </section>
+    <section id="supportState" class="state" hidden>
+      <h1>Research Support</h1>
+      <button id="openFaq" type="button">FAQ</button>
+      <button id="openContact" type="button">Contact</button>
+      <button id="supportBackHome" type="button">Back Home</button>
+    </section>
+    <section id="galleryState" class="state" hidden>
+      <h1>Research Gallery</h1>
+      <button id="openDrawingDemo" type="button">Drawing Demo</button>
+      <button id="galleryBackHome" type="button">Back Home</button>
+    </section>
+    <section id="comparisonState" class="state" hidden>
+      <h1>Research Comparison</h1>
+      <p id="comparisonResult"></p>
+    </section>
+    <section id="specificationsState" class="state" hidden>
+      <h1>Research Specifications</h1>
+      <p>Research product specifications are displayed here.</p>
+    </section>
+    <section id="viewerState" class="state" hidden>
+      <h1>Research 3D Viewer</h1>
+      <button id="activateViewer" type="button">Activate Viewer</button>
+    </section>
+    <section id="faqState" class="state" hidden>
+      <h1>Research FAQ</h1>
+      <p>Frequently asked questions are displayed here.</p>
+    </section>
+    <section id="contactState" class="state" hidden>
+      <h1>Research Contact</h1>
+      <p>Contact information is displayed here.</p>
+    </section>
+    <section id="drawingState" class="state" hidden>
+      <h1>Research Drawing Demo</h1>
+      <p>Drawing demo completed.</p>
+    </section>
+    <section id="activeViewerState" class="state" hidden>
+      <h1>Research Viewer Active</h1>
+      <p id="viewerResult"></p>
+    </section>
+  </main>
+  <script>
+    const states = document.querySelectorAll(".state");
+    const openProducts = document.getElementById("openProducts");
+    const openSupport = document.getElementById("openSupport");
+    const openGallery = document.getElementById("openGallery");
+    const openComparison = document.getElementById("openComparison");
+    const openSpecifications = document.getElementById("openSpecifications");
+    const openViewer = document.getElementById("openViewer");
+    const productsBackHome = document.getElementById("productsBackHome");
+    const openFaq = document.getElementById("openFaq");
+    const openContact = document.getElementById("openContact");
+    const supportBackHome = document.getElementById("supportBackHome");
+    const openDrawingDemo = document.getElementById("openDrawingDemo");
+    const galleryBackHome = document.getElementById("galleryBackHome");
+    const activateViewer = document.getElementById("activateViewer");
+    const comparisonResult = document.getElementById("comparisonResult");
+    const viewerResult = document.getElementById("viewerResult");
+
+    function showState(stateId) {
+      states.forEach((state) => {
+        state.hidden = state.id !== stateId;
+      });
+    }
+
+    openProducts.addEventListener("click", () => {
+      showState("productsState");
+    });
+
+    openSupport.addEventListener("click", () => {
+      showState("supportState");
+    });
+
+    openGallery.addEventListener("click", () => {
+      showState("galleryState");
+    });
+
+    openComparison.addEventListener("click", () => {
+      showState("comparisonState");
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.font = "20px Arial";
+      context.fillText("pCrawler Comparison", 10, 30);
+      canvas.toDataURL();
+      comparisonResult.textContent = "Comparison completed!";
+    });
+
+    openSpecifications.addEventListener("click", () => {
+      showState("specificationsState");
+    });
+
+    openViewer.addEventListener("click", () => {
+      showState("viewerState");
+    });
+
+    productsBackHome.addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    openFaq.addEventListener("click", () => {
+      showState("faqState");
+    });
+
+    openContact.addEventListener("click", () => {
+      showState("contactState");
+    });
+
+    supportBackHome.addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    openDrawingDemo.addEventListener("click", () => {
+      showState("drawingState");
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.fillStyle = "#4a90e2";
+      context.fillRect(0, 0, 20, 20);
+      context.getImageData(0, 0, 20, 20);
+    });
+
+    galleryBackHome.addEventListener("click", () => {
+      showState("homeState");
+    });
+
+    activateViewer.addEventListener("click", () => {
+      showState("activeViewerState");
+
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl");
+
+      if (!gl) {
+        viewerResult.textContent = "WebGL unavailable";
+        return;
+      }
+
+      gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      viewerResult.textContent = "Viewer activated successfully!";
+    });
+  </script>
+</body>
+</html>

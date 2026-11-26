@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pCrawler - Test Website</title>
+  <style>
+    body {
+      max-width: 700px;
+      margin: 4rem auto;
+      padding: 0 1.5rem;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button {
+      padding: 0.65rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>pCrawler - Test Website</h1>
+    <p>This local page performs a controlled Canvas API operation only after you click the button.</p>
+    <button id="testButton" type="button">Run Canvas Test</button>
+    <button id="readPixelsButton" type="button">Run Pixel Read Test</button>
+    <button id="webglButton" type="button">Run WebGL Test</button>
+    <p id="result">No action performed yet.</p>
+  </main>
+  <script>
+    const testButton = document.getElementById("testButton");
+    const readPixelsButton = document.getElementById("readPixelsButton");
+    const webglButton = document.getElementById("webglButton");
+    const result = document.getElementById("result");
+
+    testButton.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.font = "20px Arial";
+      context.fillText("pCrawler Test", 10, 30);
+
+      const canvasData = canvas.toDataURL();
+      console.log(canvasData.length);
+      result.textContent = "Canvas operation executed successfully!";
+    });
+
+    readPixelsButton.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.fillStyle = "#4a90e2";
+      context.fillRect(0, 0, 20, 20);
+      context.getImageData(0, 0, 20, 20);
+      result.textContent = "Pixel read executed successfully!";
+    });
+
+    webglButton.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl");
+
+      if (!gl) {
+        result.textContent = "WebGL unavailable";
+        return;
+      }
+
+      gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      result.textContent = "WebGL operation executed successfully!";
+    });
+  </script>
+</body>
+</html>

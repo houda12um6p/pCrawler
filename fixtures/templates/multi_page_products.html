@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi Page Products</title>
+</head>
+<body>
+  <main>
+    <h1>Multi Page Products</h1>
+    <button id="openDetails" type="button">Open Details</button>
+    <button id="reloadProducts" type="button">Reload Products</button>
+  </main>
+  <script>
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    context.fillText("Products", 10, 20);
+    canvas.toDataURL();
+
+    document.getElementById("openDetails").addEventListener("click", () => {
+      window.location.assign("/multi-page/details");
+    });
+
+    document.getElementById("reloadProducts").addEventListener("click", () => {
+      window.location.reload();
+    });
+  </script>
+</body>
+</html>

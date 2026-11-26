@@ -1,0 +1,72 @@
+{
+  "url_path": "/research-store",
+  "states": [
+    {
+      "heading": "Research Store",
+      "expected_path": []
+    },
+    {
+      "heading": "Research Products",
+      "expected_path": ["openProducts"]
+    },
+    {
+      "heading": "Research Support",
+      "expected_path": ["openSupport"]
+    },
+    {
+      "heading": "Research Gallery",
+      "expected_path": ["openGallery"]
+    },
+    {
+      "heading": "Research Comparison",
+      "expected_path": ["openProducts", "openComparison"]
+    },
+    {
+      "heading": "Research Specifications",
+      "expected_path": ["openProducts", "openSpecifications"]
+    },
+    {
+      "heading": "Research 3D Viewer",
+      "expected_path": ["openProducts", "openViewer"]
+    },
+    {
+      "heading": "Research FAQ",
+      "expected_path": ["openSupport", "openFaq"]
+    },
+    {
+      "heading": "Research Contact",
+      "expected_path": ["openSupport", "openContact"]
+    },
+    {
+      "heading": "Research Drawing Demo",
+      "expected_path": ["openGallery", "openDrawingDemo"]
+    },
+    {
+      "heading": "Research Viewer Active",
+      "expected_path": ["openProducts", "openViewer", "activateViewer"]
+    }
+  ],
+  "api_observations": [
+    {
+      "heading": "Research Comparison",
+      "expected_api": "HTMLCanvasElement.prototype.toDataURL",
+      "expected_trigger_path": ["openProducts", "openComparison"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "synthetic_fingerprinting_test"
+    },
+    {
+      "heading": "Research Drawing Demo",
+      "expected_api": "CanvasRenderingContext2D.prototype.getImageData",
+      "expected_trigger_path": ["openGallery", "openDrawingDemo"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "benign_graphics"
+    },
+    {
+      "heading": "Research Viewer Active",
+      "expected_api": "WebGLRenderingContext.prototype.getParameter",
+      "expected_trigger_path": ["openProducts", "openViewer", "activateViewer"],
+      "expected_relevant_api_calls": 1,
+      "intended_behavior_category": "hardware_query_test"
+    }
+  ]
+}

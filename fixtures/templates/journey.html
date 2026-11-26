@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pCrawler Journey Test</title>
+</head>
+<body>
+  <main>
+    <section id="state1">
+      <h1>Welcome to the Store</h1>
+      <button id="openProduct" type="button">Open Product</button>
+    </section>
+    <section id="state2" hidden>
+      <h1>Product Details</h1>
+      <button id="openCompare" type="button">Compare</button>
+    </section>
+    <section id="state3" hidden>
+      <h1>Product Comparison</h1>
+      <p id="journeyResult"></p>
+    </section>
+  </main>
+  <script>
+    const state1 = document.getElementById("state1");
+    const state2 = document.getElementById("state2");
+    const state3 = document.getElementById("state3");
+    const openProduct = document.getElementById("openProduct");
+    const openCompare = document.getElementById("openCompare");
+    const journeyResult = document.getElementById("journeyResult");
+
+    openProduct.addEventListener("click", () => {
+      state1.hidden = true;
+      state2.hidden = false;
+    });
+
+    openCompare.addEventListener("click", () => {
+      state2.hidden = true;
+      state3.hidden = false;
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      context.font = "20px Arial";
+      context.fillText("pCrawler Comparison", 10, 30);
+      canvas.toDataURL();
+      journeyResult.textContent = "Comparison completed!";
+    });
+  </script>
+</body>
+</html>

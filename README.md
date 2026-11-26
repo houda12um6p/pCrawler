@@ -127,11 +127,11 @@ pCrawler/
 
 A few useful files:
 
-- `scripts/crawl_journey.py` — main crawler and exploration strategies
-- `agents/exploration_agent.py` — LLM-based frontier selection
-- `instrumentation/monitor.js` — Canvas and WebGL observations
-- `scripts/validate_trigger.py` — controlled replay validation
-- `scripts/check_exploration_agent.py` — agent integration tests
+- `scripts/crawl_journey.py`    main crawler and exploration strategies
+- `agents/exploration_agent.py`    LLM-based frontier selection
+- `instrumentation/monitor.js`    Canvas and WebGL observations
+- `scripts/validate_trigger.py`    controlled replay validation
+- `scripts/check_exploration_agent.py`    agent integration tests
 
 The long-term goal is a research tool with three cooperating agents: **Exploration, Behavior Analysis, and Validation**. Only the Exploration Agent is implemented today.
 

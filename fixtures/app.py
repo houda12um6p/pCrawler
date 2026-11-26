@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, Response, redirect, render_template
 
 
 app = Flask(__name__)
@@ -72,6 +72,31 @@ def dynamic_panels():
 @app.route("/dialog-flow")
 def dialog_flow():
     return render_template("dialog_flow.html")
+
+
+@app.route("/network-scope")
+def network_scope():
+    return render_template("network_scope.html")
+
+
+@app.route("/network-scope/allowed")
+def network_scope_allowed():
+    return render_template("network_scope.html", page="allowed")
+
+
+@app.route("/network-scope/asset.svg")
+def network_scope_asset():
+    return Response('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>', mimetype="image/svg+xml")
+
+
+@app.route("/network-scope/asset.js")
+def network_scope_script():
+    return Response("window.networkScopeAssetLoaded = true;", mimetype="application/javascript")
+
+
+@app.route("/network-scope/redirect")
+def network_scope_redirect():
+    return redirect("http://127.0.0.1:9001/blocked")
 
 
 if __name__ == "__main__":

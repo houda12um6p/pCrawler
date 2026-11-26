@@ -7,6 +7,11 @@ from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+
+sys.path.insert(0, str(ROOT))
+
+from network_safety import install_network_restriction
 OBSERVATION_MILLISECONDS = 200
 
 
@@ -57,9 +62,11 @@ def matching_events(events, api_name):
 
 
 def new_context(browser, monitor_script):
-    context = browser.new_context()
+    context = browser.new_context(service_workers="block")
     context.add_init_script(monitor_script)
-    return context
+    blocked_requests = []
+    install_network_restriction(context, blocked_requests)
+    return context, blocked_requests
 
 
 def open_page(context, url):
@@ -113,7 +120,7 @@ def run_full_path(browser, monitor_script, url, path, api_name):
     context = None
 
     try:
-        context = new_context(browser, monitor_script)
+        context, blocked_requests = new_context(browser, monitor_script)
         page, initial_events, document_id = open_page(context, url)
         raw_events, action_trace, complete, incomplete_reason, document_id = replay_actions(page, path, initial_events, document_id)
         final_events = action_trace[-1]["events"]
@@ -126,6 +133,7 @@ def run_full_path(browser, monitor_script, url, path, api_name):
             "final_target_events": matching_events(final_events, api_name),
             "final_target_event_count": len(matching_events(final_events, api_name)),
             "raw_replay_events": raw_events,
+            "blocked_requests": blocked_requests,
             "error": None
         }
     except Exception as error:
@@ -138,6 +146,7 @@ def run_full_path(browser, monitor_script, url, path, api_name):
             "final_target_events": [],
             "final_target_event_count": 0,
             "raw_replay_events": [],
+            "blocked_requests": [],
             "error": str(error)
         }
     finally:
@@ -150,7 +159,7 @@ def run_prefix_control(browser, monitor_script, url, path, api_name):
     prefix = path[:-1]
 
     try:
-        context = new_context(browser, monitor_script)
+        context, blocked_requests = new_context(browser, monitor_script)
         page, initial_events, document_id = open_page(context, url)
         raw_events, action_trace, complete, incomplete_reason, document_id = replay_actions(page, prefix, initial_events, document_id)
         control_boundary = len(raw_events)
@@ -166,6 +175,7 @@ def run_prefix_control(browser, monitor_script, url, path, api_name):
             "control_target_events": matching_events(control_events, api_name),
             "control_target_event_count": len(matching_events(control_events, api_name)),
             "raw_replay_events": raw_events,
+            "blocked_requests": blocked_requests,
             "error": None
         }
     except Exception as error:
@@ -178,6 +188,7 @@ def run_prefix_control(browser, monitor_script, url, path, api_name):
             "control_target_events": [],
             "control_target_event_count": 0,
             "raw_replay_events": [],
+            "blocked_requests": [],
             "error": str(error)
         }
     finally:
@@ -189,7 +200,7 @@ def run_no_action_control(browser, monitor_script, url, path, api_name):
     context = None
 
     try:
-        context = new_context(browser, monitor_script)
+        context, blocked_requests = new_context(browser, monitor_script)
         page, initial_events, document_id = open_page(context, url)
         control_boundary = len(initial_events)
         observation_duration = OBSERVATION_MILLISECONDS * len(path)
@@ -206,6 +217,7 @@ def run_no_action_control(browser, monitor_script, url, path, api_name):
             "target_event_count": len(target_events),
             "observation_duration_milliseconds": observation_duration,
             "raw_replay_events": raw_events,
+            "blocked_requests": blocked_requests,
             "error": None
         }
     except Exception as error:
@@ -218,6 +230,7 @@ def run_no_action_control(browser, monitor_script, url, path, api_name):
             "target_event_count": 0,
             "observation_duration_milliseconds": OBSERVATION_MILLISECONDS * len(path),
             "raw_replay_events": [],
+            "blocked_requests": [],
             "error": str(error)
         }
     finally:
@@ -297,7 +310,9 @@ def main():
         "browser_configuration": {
             "browser": "chromium",
             "headless": True,
-            "fresh_context_per_condition": True
+            "fresh_context_per_condition": True,
+            "permitted_origin": "http://127.0.0.1:8000",
+            "service_workers": "block"
         },
         "trials": trials,
         "summary": {

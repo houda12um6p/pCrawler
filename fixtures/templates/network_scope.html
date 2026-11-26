@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Network Scope</title>
+  <script src="/network-scope/asset.js"></script>
+  <script src="http://127.0.0.1:9001/outside-script.js"></script>
+</head>
+<body>
+  {% if page == "allowed" %}
+  <main>
+    <h1>Network Scope Allowed</h1>
+    <a href="/network-scope" data-pcrawler-safe-link="true">Return Home</a>
+  </main>
+  {% else %}
+  <main>
+    <h1>Network Scope Home</h1>
+    <img src="/network-scope/asset.svg" alt="Local asset">
+    <img src="http://127.0.0.1:9001/outside-image.svg" alt="Blocked asset">
+    <a href="/network-scope/allowed" data-pcrawler-safe-link="true">Open Allowed Page</a>
+    <a href="/network-scope/redirect" data-pcrawler-safe-link="true">Open Redirect Test</a>
+    <button id="openPanel" type="button">Open Local Panel</button>
+    <button id="requestOutside" type="button">Request Remote Preview</button>
+    <button id="sendPost" type="button">Send Local Update</button>
+    <button id="openPopup" type="button">Open Remote Popup</button>
+  </main>
+  <section id="panel" hidden>
+    <h1>Network Scope Panel</h1>
+    <button id="backHome" type="button">Back Home</button>
+  </section>
+  <script>
+    document.getElementById("openPanel").addEventListener("click", () => {
+      document.querySelector("main").hidden = true;
+      document.getElementById("panel").hidden = false;
+    });
+    document.getElementById("backHome").addEventListener("click", () => {
+      document.getElementById("panel").hidden = true;
+      document.querySelector("main").hidden = false;
+    });
+    document.getElementById("requestOutside").addEventListener("click", () => {
+      fetch("http://127.0.0.1:9001/outside-fetch").catch(() => {});
+    });
+    document.getElementById("sendPost").addEventListener("click", () => {
+      fetch("/network-scope/post", { method: "POST" }).catch(() => {});
+    });
+    document.getElementById("openPopup").addEventListener("click", () => {
+      window.open("http://127.0.0.1:9001/popup", "networkScopePopup");
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

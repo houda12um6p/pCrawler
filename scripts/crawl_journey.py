@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from agents.exploration_agent import load_configuration, request_decision
+from network_safety import install_network_restriction
 
 DEFAULT_URL = "http://127.0.0.1:8000/journey"
 DEFAULT_OUTPUT = "data/raw/journey_crawl.json"
@@ -387,10 +388,12 @@ def state_markers(page):
 def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefixes):
     context = None
     transitions_executed = 0
+    blocked_requests = []
 
     try:
-        context = browser.new_context()
+        context = browser.new_context(service_workers="block")
         context.add_init_script(monitor_script)
+        install_network_restriction(context, blocked_requests)
         page = context.new_page()
         page.goto(url, wait_until="networkidle")
         page.wait_for_timeout(OBSERVATION_MILLISECONDS)
@@ -422,16 +425,16 @@ def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefix
             page.wait_for_load_state("networkidle")
             transitions_executed += 1
             page.wait_for_timeout(OBSERVATION_MILLISECONDS)
+            current_url = normalized_url(page.url)
+
+            if not local_url(page.url):
+                raise ValueError(f"Navigation outside the local origin: {page.url}")
+
             replay_events = page.evaluate("window.__pcrawlerEvents.slice()")
             document_id = page.evaluate("window.__pcrawlerDocumentId")
 
             if not document_id:
                 raise RuntimeError("Instrumentation document identifier is unavailable")
-
-            current_url = normalized_url(page.url)
-
-            if not local_url(page.url):
-                raise ValueError(f"Navigation outside the local origin: {page.url}")
 
             document_changed = document_id != source_document_id
             action_events = [] if document_changed else replay_events[event_boundary:]
@@ -484,10 +487,11 @@ def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefix
             "raw_replay_events": replay_events,
             "attribution_complete": attribution_complete,
             "document_id": document_id,
-            "navigation_observations": navigation_observations
-        }, None, transitions_executed
+            "navigation_observations": navigation_observations,
+            "blocked_requests": blocked_requests
+        }, None, transitions_executed, blocked_requests
     except Exception as error:
-        return None, str(error), transitions_executed
+        return None, str(error), transitions_executed, blocked_requests
     finally:
         if context:
             context.close()
@@ -589,6 +593,7 @@ def main():
     unique_api_observations = []
     raw_replay_observations = []
     navigation_observations = []
+    blocked_requests = []
     errors = []
     exploration_order = []
     novelty_decisions = []
@@ -720,8 +725,9 @@ def main():
                 exploration_order.append(path)
                 expansions_attempted += 1
 
-                state, error, executed_transitions = explore_path(browser, monitor_script, args.url, path, args.headed, args.allow_link_prefix)
+                state, error, executed_transitions, path_blocked_requests = explore_path(browser, monitor_script, args.url, path, args.headed, args.allow_link_prefix)
                 transitions_attempted += executed_transitions
+                blocked_requests.extend({"interaction_path": path, **request} for request in path_blocked_requests)
 
                 if error:
                     errors.append({
@@ -839,6 +845,12 @@ def main():
         "unique_api_observations": unique_api_observations,
         "raw_replay_observations": raw_replay_observations,
         "navigation_observations": navigation_observations,
+        "blocked_requests": blocked_requests,
+        "network_configuration": {
+            "permitted_origin": "http://127.0.0.1:8000",
+            "allowed_methods": ["GET", "HEAD"],
+            "service_workers": "block"
+        },
         "errors": errors,
         "summary": {
             "states_discovered": len(states),

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dialog Flow</title>
+</head>
+<body>
+  <main>
+    <h1>Dialog Flow Home</h1>
+    <button id="openPreview" type="button">Open Preview</button>
+    <button id="backgroundAction" type="button">Background Information</button>
+    <dialog aria-labelledby="previewTitle">
+      <h2 id="previewTitle">Product Preview</h2>
+      <p id="previewResult"></p>
+      <button type="button">View Technical Details</button>
+      <button id="closePreview" type="button">Close</button>
+      <button id="disabledPreview" type="button" disabled>Disabled Preview Control</button>
+      <button id="deleteAccount" type="button">Delete Account</button>
+      <button id="confirmPurchase" type="button">Confirm Purchase</button>
+      <button type="button">Ambiguous Dialog Action</button>
+      <button type="button">Ambiguous Dialog Action</button>
+    </dialog>
+  </main>
+  <script>
+    const dialog = document.querySelector("dialog");
+    const viewTechnical = Array.from(dialog.querySelectorAll("button")).find((button) => button.textContent.trim() === "View Technical Details");
+    document.getElementById("openPreview").addEventListener("click", () => {
+      dialog.showModal();
+    });
+    document.getElementById("closePreview").addEventListener("click", () => {
+      dialog.close();
+    });
+    viewTechnical.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      context.fillText("Dialog Preview", 1, 10);
+      canvas.toDataURL();
+      viewTechnical.hidden = true;
+      document.getElementById("previewResult").textContent = "Technical details displayed.";
+    });
+  </script>
+</body>
+</html>

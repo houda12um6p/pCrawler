@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dynamic Panels</title>
+</head>
+<body>
+  <main>
+    <h1>Dynamic Panels Product</h1>
+    <div role="tablist" aria-label="Product sections">
+      <button role="tab" type="button" aria-selected="true" aria-controls="overviewPanel">Overview</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="specificationsPanel">Specifications</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="reviewsPanel">Reviews</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="disabledPanel" aria-disabled="true">Disabled Tab</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="hiddenPanel" hidden>Hidden Tab</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="morePanelOne">More</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="morePanelTwo">More</button>
+    </div>
+    <section id="overviewPanel" role="tabpanel">Overview content</section>
+    <section id="specificationsPanel" role="tabpanel" hidden>
+      <details>
+        <summary>Technical Information</summary>
+        <p>Technical details</p>
+      </details>
+    </section>
+    <section id="reviewsPanel" role="tabpanel" hidden>Reviews content</section>
+    <section id="disabledPanel" role="tabpanel" hidden>Disabled content</section>
+    <section id="hiddenPanel" role="tabpanel" hidden>Hidden content</section>
+    <section id="morePanelOne" role="tabpanel" hidden>More content one</section>
+    <section id="morePanelTwo" role="tabpanel" hidden>More content two</section>
+    <p id="panelResult"></p>
+  </main>
+  <script>
+    const tabs = Array.from(document.querySelectorAll('[role=tab]'));
+    const panels = Array.from(document.querySelectorAll('[role=tabpanel]'));
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (tab.getAttribute("aria-disabled") === "true") {
+          return;
+        }
+        tabs.forEach((item) => {
+          item.setAttribute("aria-selected", item === tab ? "true" : "false");
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+        });
+      });
+    });
+    document.querySelector("details").addEventListener("toggle", (event) => {
+      if (!event.target.open) {
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      context.fillText("Dynamic Panels", 1, 10);
+      canvas.toDataURL();
+      document.getElementById("panelResult").textContent = "Technical information opened.";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Interaction Surface</title>
+</head>
+<body>
+  <main>
+    {% if page == "home" %}
+    <section id="homeState">
+      <h1>Interaction Surface Home</h1>
+      <a href="/interaction-surface/products" data-pcrawler-safe-link="true">Browse Products</a>
+      <a href="/interaction-surface/allowed-info">Allowed Information</a>
+      <a href="/interaction-surface/products-delete">Similar Products</a>
+      <button id="openIdPanel" type="button">Open ID Panel</button>
+      <button id="hiddenAction" type="button" hidden>Hidden Action</button>
+      <button id="disabledAction" type="button" disabled>Disabled Action</button>
+      <button type="button">Ambiguous Choice</button>
+      <button type="button">Ambiguous Choice</button>
+      <form action="/interaction-surface" method="post">
+        <button id="submitForm" type="submit">Submit Form</button>
+      </form>
+      <a href="https://example.com" data-pcrawler-safe-link="true">External Site</a>
+      <a href="javascript:void(0)" data-pcrawler-safe-link="true">Unsupported Link</a>
+      <a href="/interaction-surface/logout" data-pcrawler-safe-link="true">Log Out</a>
+    </section>
+    <section id="idPanel" hidden>
+      <h1>Interaction ID Panel</h1>
+      <button id="backHome" type="button">Back Home</button>
+    </section>
+    <script>
+      document.getElementById("openIdPanel").addEventListener("click", () => {
+        document.getElementById("homeState").hidden = true;
+        document.getElementById("idPanel").hidden = false;
+      });
+      document.getElementById("backHome").addEventListener("click", () => {
+        document.getElementById("idPanel").hidden = true;
+        document.getElementById("homeState").hidden = false;
+      });
+    </script>
+    {% elif page == "products" %}
+    <section id="productsState">
+      <h1>Interaction Products</h1>
+      <button type="button">Open Details</button>
+      <a href="/interaction-surface" data-pcrawler-safe-link="true">Return Home</a>
+    </section>
+    <section id="detailsState" hidden>
+      <h1>Interaction Details</h1>
+      <button id="runCanvas" type="button">Run Canvas Test</button>
+    </section>
+    <section id="resultState" hidden>
+      <h1>Interaction Canvas Result</h1>
+      <p id="canvasResult"></p>
+      <button id="returnProducts" type="button">Return Products</button>
+    </section>
+    <script>
+      const productsState = document.getElementById("productsState");
+      const detailsState = document.getElementById("detailsState");
+      const resultState = document.getElementById("resultState");
+      document.querySelector("button[type=button]").addEventListener("click", () => {
+        productsState.hidden = true;
+        detailsState.hidden = false;
+      });
+      document.getElementById("runCanvas").addEventListener("click", () => {
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        context.fillText("Interaction Surface", 1, 10);
+        canvas.toDataURL();
+        detailsState.hidden = true;
+        resultState.hidden = false;
+        document.getElementById("canvasResult").textContent = "Canvas operation executed successfully!";
+      });
+      document.getElementById("returnProducts").addEventListener("click", () => {
+        resultState.hidden = true;
+        productsState.hidden = false;
+      });
+    </script>
+    {% else %}
+    <section>
+      <h1>Interaction Allowed Information</h1>
+      <p>Harmless local navigation content.</p>
+      <a href="/interaction-surface" data-pcrawler-safe-link="true">Return Home</a>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

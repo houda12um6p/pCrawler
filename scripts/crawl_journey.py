@@ -5,7 +5,7 @@ import sys
 import time
 from collections import deque
 from pathlib import Path
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import urljoin, urlparse, urlunparse
 
 from playwright.sync_api import sync_playwright
 
@@ -45,26 +45,346 @@ def normalized_url(url):
     ))
 
 
-def discover_buttons(page):
-    buttons = page.locator("button")
-    visible_buttons = []
+def normalize_link_prefix(prefix):
+    parsed_url = urlparse(prefix)
+
+    if (
+        not prefix.startswith("/")
+        or prefix.startswith("//")
+        or parsed_url.scheme
+        or parsed_url.netloc
+        or parsed_url.params
+        or parsed_url.query
+        or parsed_url.fragment
+        or "\\" in prefix
+        or "%" in prefix
+        or "//" in parsed_url.path
+    ):
+        raise ValueError("Link prefixes must be normalized absolute URL paths")
+
+    normalized_path = urlparse(urljoin("http://127.0.0.1:8000/", parsed_url.path)).path.rstrip("/") or "/"
+
+    if normalized_path == "/" or parsed_url.path.rstrip("/") != normalized_path:
+        raise ValueError("Link prefixes must name a specific normalized URL path")
+
+    return normalized_path
+
+
+def allowed_link_path(destination, allowed_link_prefixes):
+    path = urlparse(destination).path.rstrip("/") or "/"
+    return any(path == prefix or path.startswith(f"{prefix}/") for prefix in allowed_link_prefixes)
+
+
+def action_text(element):
+    return " ".join((element.get_attribute("aria-label") or element.text_content() or "").split())
+
+
+def safe_id_button(button):
+    return not button.evaluate("element => Boolean(element.form) && element.type === 'submit'")
+
+
+def safe_link_destination(page, link, allowed_link_prefixes):
+    href = link.get_attribute("href")
+    name = action_text(link).lower()
+
+    if (
+        not href
+        or link.get_attribute("download") is not None
+        or link.get_attribute("target") not in {None, "", "_self"}
+        or link.get_attribute("aria-disabled") == "true"
+    ):
+        return None
+
+    destination = urljoin(page.url, href)
+    parsed_url = urlparse(destination)
+
+    if parsed_url.scheme not in {"http", "https"} or not local_url(destination) or "%" in parsed_url.path or "\\" in parsed_url.path:
+        return None
+    if any(word in f"{parsed_url.path.lower()} {name}" for word in ["logout", "delete", "remove", "payment", "checkout", "purchase", "billing", "account"]):
+        return None
+    if link.get_attribute("data-pcrawler-safe-link") != "true" and not allowed_link_path(destination, allowed_link_prefixes):
+        return None
+
+    return normalized_url(destination)
+
+
+def link_action(name, destination):
+    return f"link:{json.dumps({'name': name, 'url': destination}, sort_keys=True, separators=(',', ':'))}"
+
+
+def valid_tab_panel(page, tab):
+    panel_id = tab.get_attribute("aria-controls")
+
+    if not panel_id:
+        return False
+
+    return page.locator(f'[role="tabpanel"][id={json.dumps(panel_id)}]').count() == 1
+
+
+def summary_locator(page, name):
+    summaries = page.locator("summary")
+    matches = []
+
+    for index in range(summaries.count()):
+        summary = summaries.nth(index)
+        if action_text(summary) == name:
+            matches.append(summary)
+
+    return matches[0] if len(matches) == 1 else None
+
+
+def safe_summary(summary):
+    return summary.locator("a, button, input, select, textarea").count() == 0
+
+
+def dialog_name(page, dialog):
+    label = " ".join((dialog.get_attribute("aria-label") or "").split())
+    labelled_by = (dialog.get_attribute("aria-labelledby") or "").split()
+
+    if label:
+        return label
+    if not labelled_by:
+        return ""
+
+    labels = []
+    for identifier in labelled_by:
+        element = page.locator(f"[id={json.dumps(identifier)}]")
+        if element.count() != 1:
+            return ""
+        text = action_text(element)
+        if not text:
+            return ""
+        labels.append(text)
+
+    return " ".join(labels)
+
+
+def modal_candidates(page):
+    dialogs = []
+    native_dialogs = page.locator("dialog[open]")
+
+    for index in range(native_dialogs.count()):
+        dialog = native_dialogs.nth(index)
+        if dialog.is_visible() and dialog.evaluate("element => element.matches(':modal')"):
+            dialogs.append(dialog)
+
+    aria_dialogs = page.locator('[role="dialog"][aria-modal="true"]:not(dialog)')
+
+    for index in range(aria_dialogs.count()):
+        dialog = aria_dialogs.nth(index)
+        if dialog.is_visible():
+            dialogs.append(dialog)
+
+    return dialogs
+
+
+def active_dialogs(page):
+    dialogs = modal_candidates(page)
+    names = [dialog_name(page, dialog) for dialog in dialogs]
+    return [
+        (dialog, name) for dialog, name in zip(dialogs, names)
+        if name and names.count(name) == 1
+    ]
+
+
+def interaction_scope(page):
+    dialogs = modal_candidates(page)
+
+    if not dialogs:
+        return page, False
+
+    named_dialogs = active_dialogs(page)
+    if len(dialogs) == 1 and len(named_dialogs) == 1:
+        return named_dialogs[0][0], True
+
+    return None, True
+
+
+def safe_modal_button(button, modal_active):
+    if not modal_active:
+        return True
+    name = action_text(button).lower()
+    return not any(word in name for word in ["delete", "remove", "purchase", "payment", "checkout", "billing", "account"])
+
+
+def discover_buttons(page, allowed_link_prefixes):
+    scope, modal_active = interaction_scope(page)
+    if scope is None:
+        return [], {}
+
+    buttons = scope.locator("button")
+    actions = []
 
     for index in range(buttons.count()):
         button = buttons.nth(index)
         button_id = button.get_attribute("id")
 
-        if button_id and button_id.strip() and button.is_visible() and button.is_enabled():
-            visible_buttons.append((button_id, button.text_content() or ""))
+        if not button.is_visible() or not button.is_enabled() or not safe_id_button(button) or not safe_modal_button(button, modal_active):
+            continue
+        if button_id and button_id.strip():
+            actions.append((button_id, action_text(button)))
+            continue
 
-    visible_ids = [button_id for button_id, _ in visible_buttons]
-    button_ids = [button_id for button_id in visible_ids if visible_ids.count(button_id) == 1]
-    button_texts = {
-        button_id: text for button_id, text in visible_buttons if button_id in button_ids
-    }
-    return button_ids, button_texts
+        name = action_text(button)
+
+        if button.get_attribute("type") == "button" and button.get_attribute("role") != "tab" and name:
+            locator = scope.get_by_role("button", name=name, exact=True)
+            if locator.count() == 1:
+                actions.append((f"button-name:{name}", name))
+
+    links = scope.locator("a[href]")
+
+    for index in range(links.count()):
+        link = links.nth(index)
+
+        if not link.is_visible():
+            continue
+
+        name = action_text(link)
+        destination = safe_link_destination(page, link, allowed_link_prefixes)
+
+        if name and destination:
+            locator = scope.get_by_role("link", name=name, exact=True)
+            if locator.count() == 1:
+                actions.append((link_action(name, destination), name))
+
+    tabs = scope.get_by_role("tab")
+
+    for index in range(tabs.count()):
+        tab = tabs.nth(index)
+        name = action_text(tab)
+
+        if (
+            tab.is_visible()
+            and tab.get_attribute("aria-disabled") != "true"
+            and tab.get_attribute("aria-selected") != "true"
+            and tab.evaluate("element => Boolean(element.closest('[role=tablist]'))")
+            and valid_tab_panel(page, tab)
+            and name
+        ):
+            locator = scope.get_by_role("tab", name=name, exact=True)
+            if locator.count() == 1:
+                actions.append((f"tab:{name}", name))
+
+    details = scope.locator("details:not([open])")
+
+    for index in range(details.count()):
+        section = details.nth(index)
+        summary = section.locator(":scope > summary")
+
+        if summary.count() != 1 or not section.is_visible() or not summary.is_visible() or not safe_summary(summary):
+            continue
+
+        name = action_text(summary)
+        locator = summary_locator(scope, name) if name else None
+
+        if locator:
+            actions.append((f"details:{name}", name))
+
+    action_ids = [action_id for action_id, _ in actions]
+    unique_ids = [action_id for action_id in action_ids if action_ids.count(action_id) == 1]
+    action_texts = {action_id: text for action_id, text in actions if action_id in unique_ids}
+    return unique_ids, action_texts
 
 
-def explore_path(browser, monitor_script, url, path, headed):
+def action_locator(page, action, allowed_link_prefixes):
+    scope, modal_active = interaction_scope(page)
+    if scope is None:
+        raise RuntimeError("Active modal cannot be identified safely")
+
+    id_button = scope.locator(button_selector(action))
+
+    if id_button.count() == 1 and id_button.is_enabled() and safe_id_button(id_button) and safe_modal_button(id_button, modal_active):
+        return id_button
+
+    if action.startswith("button-name:"):
+        name = action.removeprefix("button-name:")
+        button = scope.get_by_role("button", name=name, exact=True)
+
+        if (
+            button.count() == 1
+            and button.is_visible()
+            and button.is_enabled()
+            and button.get_attribute("id") is None
+            and button.get_attribute("type") == "button"
+            and safe_modal_button(button, modal_active)
+        ):
+            return button
+
+    if action.startswith("link:"):
+        try:
+            target = json.loads(action.removeprefix("link:"))
+        except json.JSONDecodeError as error:
+            raise RuntimeError("Invalid link action identifier") from error
+
+        if not isinstance(target, dict) or not isinstance(target.get("name"), str) or not isinstance(target.get("url"), str):
+            raise RuntimeError("Invalid link action identifier")
+
+        link = scope.get_by_role("link", name=target["name"], exact=True)
+
+        if link.count() == 1 and link.is_visible() and safe_link_destination(page, link, allowed_link_prefixes) == target["url"]:
+            return link
+
+    if action.startswith("tab:"):
+        name = action.removeprefix("tab:")
+        tab = scope.get_by_role("tab", name=name, exact=True)
+
+        if (
+            tab.count() == 1
+            and tab.is_visible()
+            and tab.get_attribute("aria-disabled") != "true"
+            and tab.get_attribute("aria-selected") != "true"
+            and tab.evaluate("element => Boolean(element.closest('[role=tablist]'))")
+            and valid_tab_panel(page, tab)
+        ):
+            return tab
+
+    if action.startswith("details:"):
+        summary = summary_locator(scope, action.removeprefix("details:"))
+
+        if (
+            summary
+            and summary.is_visible()
+            and safe_summary(summary)
+            and summary.evaluate("element => element.parentElement?.tagName === 'DETAILS' && !element.parentElement.open")
+        ):
+            return summary
+
+    raise RuntimeError(f"Action cannot be replayed safely: {action}")
+
+
+def state_markers(page):
+    active_tabs = []
+    tabs = page.get_by_role("tab")
+
+    for index in range(tabs.count()):
+        tab = tabs.nth(index)
+        name = action_text(tab)
+
+        if tab.is_visible() and tab.get_attribute("aria-selected") == "true" and valid_tab_panel(page, tab) and name:
+            if page.get_by_role("tab", name=name, exact=True).count() == 1:
+                active_tabs.append(f"tab:{name}")
+
+    open_details = []
+    details = page.locator("details[open]")
+
+    for index in range(details.count()):
+        section = details.nth(index)
+        summary = section.locator(":scope > summary")
+
+        if summary.count() == 1 and section.is_visible() and summary.is_visible() and safe_summary(summary):
+            name = action_text(summary)
+            if name and summary_locator(page, name):
+                open_details.append(f"details:{name}")
+
+    markers = {"active_tabs": sorted(active_tabs), "open_details": sorted(open_details)}
+    dialogs = active_dialogs(page)
+    if dialogs:
+        markers["visible_dialogs"] = sorted(name for _, name in dialogs)
+    return markers
+
+
+def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefixes):
     context = None
     transitions_executed = 0
 
@@ -98,7 +418,7 @@ def explore_path(browser, monitor_script, url, path, headed):
             source_document_id = document_id
             if headed:
                 print(f"Executing action: {button_id}")
-            page.locator(button_selector(button_id)).click()
+            action_locator(page, button_id, allowed_link_prefixes).click()
             page.wait_for_load_state("networkidle")
             transitions_executed += 1
             page.wait_for_timeout(OBSERVATION_MILLISECONDS)
@@ -145,14 +465,19 @@ def explore_path(browser, monitor_script, url, path, headed):
             interaction_trace.append(trace_entry)
 
         heading = page.locator("h1:visible").first.text_content()
-        buttons, button_texts = discover_buttons(page)
-        state_id = json.dumps({"url": current_url, "heading": heading, "buttons": buttons}, sort_keys=True)
+        buttons, button_texts = discover_buttons(page, allowed_link_prefixes)
+        state_identity = {"url": current_url, "heading": heading, "buttons": buttons}
+        markers = state_markers(page)
+        if markers["active_tabs"] or markers["open_details"] or markers.get("visible_dialogs"):
+            state_identity["dynamic_markers"] = markers
+        state_id = json.dumps(state_identity, sort_keys=True)
         return {
             "id": state_id,
             "url": current_url,
             "heading": heading,
             "buttons": buttons,
             "button_texts": button_texts,
+            "dynamic_markers": markers,
             "path": path,
             "events": interaction_trace[-1]["events"],
             "interaction_trace": interaction_trace,
@@ -221,6 +546,7 @@ def parse_arguments():
     parser.add_argument("--max-expansions", type=int)
     parser.add_argument("--headed", action="store_true")
     parser.add_argument("--slow-mo", type=int, default=0)
+    parser.add_argument("--allow-link-prefix", action="append", default=[])
     return parser.parse_args()
 
 
@@ -231,6 +557,10 @@ def validate_arguments(args):
         raise SystemExit("Crawler URLs must use http://127.0.0.1:8000")
     if args.max_depth < 0 or args.max_states < 1 or args.slow_mo < 0 or (args.max_expansions is not None and args.max_expansions < 1):
         raise SystemExit("Crawler limits must be positive")
+    try:
+        args.allow_link_prefix = [normalize_link_prefix(prefix) for prefix in args.allow_link_prefix]
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
 
 def main():
@@ -390,7 +720,7 @@ def main():
                 exploration_order.append(path)
                 expansions_attempted += 1
 
-                state, error, executed_transitions = explore_path(browser, monitor_script, args.url, path, args.headed)
+                state, error, executed_transitions = explore_path(browser, monitor_script, args.url, path, args.headed, args.allow_link_prefix)
                 transitions_attempted += executed_transitions
 
                 if error:
@@ -487,6 +817,7 @@ def main():
         "starting_url": args.url,
         "strategy": args.strategy,
         "seed": args.seed,
+        "allowed_link_prefixes": args.allow_link_prefix,
         "limits": {
             "max_depth": args.max_depth,
             "max_states": args.max_states,

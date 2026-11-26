@@ -133,14 +133,6 @@ A few useful files:
 - `scripts/validate_trigger.py` — controlled replay validation
 - `scripts/check_exploration_agent.py` — agent integration tests
 
-## What I want to investigate next
-
-1. **Does the AI really make better choices?** Test whether its decisions change when the same candidate actions are reordered, then compare against BFS, Random, Novelty, and FP-Guided.
-2. **Can pCrawler handle real websites?** Support more interaction types, better state recognition, and more reliable navigation and timing.
-3. **Can it understand the evidence?** Add a Behavior Analysis Agent to distinguish normal graphics operations from potentially relevant patterns without overclaiming.
-4. **Can it validate findings intelligently?** Add a Validation Agent that chooses appropriate replay and control experiments using the existing deterministic validator.
-5. **Does the full system actually help?** Evaluate the agents independently and together, using controlled benchmarks, authorized real-world tests, fair budgets, and reproducible results.
-
 The long-term goal is a research tool with three cooperating agents: **Exploration, Behavior Analysis, and Validation**. Only the Exploration Agent is implemented today.
 
 ## A note on research and privacy

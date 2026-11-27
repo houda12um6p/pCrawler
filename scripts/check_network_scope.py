@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 URL = "http://127.0.0.1:8000/network-scope"
 OUTPUT = "data/raw/network_scope/check_bfs.json"
+ALLOWED_OUTPUT = "data/raw/network_scope/check_allowlist.json"
 
 
 class BlockedHandler(BaseHTTPRequestHandler):
@@ -23,21 +24,26 @@ class BlockedHandler(BaseHTTPRequestHandler):
         return
 
 
-def crawl():
-    result = subprocess.run([
+def crawl(output, prefixes):
+    command = [
         sys.executable,
         "scripts/crawl_journey.py",
         "--url", URL,
-        "--output", OUTPUT,
+        "--output", output,
         "--max-depth", "2",
         "--max-states", "10",
         "--max-expansions", "10"
-    ], cwd=ROOT, text=True, capture_output=True)
+    ]
+
+    for prefix in prefixes:
+        command.extend(["--allow-link-prefix", prefix])
+
+    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
 
     if result.returncode != 0:
         raise SystemExit(result.stderr or result.stdout)
 
-    return json.loads((ROOT / OUTPUT).read_text(encoding="utf-8"))
+    return json.loads((ROOT / output).read_text(encoding="utf-8"))
 
 
 def action_named(actions, name):
@@ -50,7 +56,8 @@ def main():
     thread.start()
 
     try:
-        evidence = crawl()
+        evidence = crawl(OUTPUT, [])
+        allowlist_evidence = crawl(ALLOWED_OUTPUT, ["/network-scope/operator-info"])
     finally:
         server.shutdown()
         server.server_close()
@@ -63,6 +70,8 @@ def main():
     blocked = evidence["blocked_requests"]
     blocked_paths = {request["path"] for request in blocked}
     redirect_action = action_named(home.get("buttons", []), "Open Redirect Test")
+    allowlist_home = next(state for state in allowlist_evidence["states"] if state["heading"] == "Network Scope Home")
+    operator_action = action_named(allowlist_home["buttons"], "Open Operator Information")
 
     if set(states) != {"Network Scope Home", "Network Scope Panel", "Network Scope Allowed"}:
         raise SystemExit("Crawler did not preserve permitted local states")
@@ -76,6 +85,12 @@ def main():
         "service_workers": "block"
     }:
         raise SystemExit("Network configuration evidence is incorrect")
+    if any("Open Operator Information" in action for action in home["buttons"]):
+        raise SystemExit("Operator link allowlist was not enforced by default")
+    if allowlist_evidence["allowed_link_prefixes"] != ["/network-scope/operator-info"]:
+        raise SystemExit("Operator allowlist was not recorded")
+    if next(state for state in allowlist_evidence["states"] if state["heading"] == "Network Scope Operator Information")["path"] != [operator_action]:
+        raise SystemExit("Operator-allowlisted link was not replayed")
     if BlockedHandler.requests:
         raise SystemExit("A prohibited server received browser traffic")
     if not {"/outside-script.js", "/outside-image.svg", "/outside-fetch", "/blocked", "/popup"}.issubset(blocked_paths):

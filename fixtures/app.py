@@ -84,6 +84,11 @@ def network_scope_allowed():
     return render_template("network_scope.html", page="allowed")
 
 
+@app.route("/network-scope/operator-info")
+def network_scope_operator_info():
+    return render_template("network_scope.html", page="operator")
+
+
 @app.route("/network-scope/asset.svg")
 def network_scope_asset():
     return Response('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>', mimetype="image/svg+xml")

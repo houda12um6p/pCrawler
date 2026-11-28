@@ -25,6 +25,7 @@ id_ed25519
 data/raw/
 data/private/
 data/sessions/
+data/web_platform/
 
 # Browser sessions and artifacts
 browser_profiles/
@@ -39,6 +40,9 @@ traces/
 *.sqlite
 *.sqlite3
 *.db
+web/node_modules/
+web/dist/
+npm-debug.log*
 
 # OS and editor files
 .DS_Store

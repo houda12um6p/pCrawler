@@ -25,12 +25,23 @@ Use controlled fixtures for experiments. Do not infer that missing observations 
 
 See [the quick-start guide](docs/quickstart.md) for supported WSL Ubuntu setup and verified commands. The deterministic pipeline does not require Ollama.
 
+The private local research workspace connects the React dashboard to a Flask API and a separate single-job worker. It supports approved fixture selection, bounded pipeline jobs, optional local Qwen proposals, explicit deterministic validation, live status, authenticated findings and report downloads. See the [web platform setup](docs/web_platform_local_setup.md), [architecture](docs/web_platform_architecture.md), and [security review](docs/web_platform_security_review.md). The current platform remains loopback-only and is not configured for public hosting.
+
 ```bash
 ./.venv/bin/python scripts/run_pcrawler_pipeline.py --help
 ./.venv/bin/python scripts/run_pcrawler_pipeline.py
 ```
 
 The second command uses `http://127.0.0.1:8000/dynamic-panels`; start the local fixture first. It creates a unique run directory under `data/raw/` and does not execute validation unless `--execute-validation` is supplied.
+
+For the web platform, initialize its private database and create an administrator with the trusted local command (the password is prompted securely):
+
+```bash
+./.venv/bin/python scripts/manage_web_user.py init-db
+./.venv/bin/python scripts/manage_web_user.py create-user --username researcher --role admin
+```
+
+Then start the fixture (`./.venv/bin/python fixtures/app.py`), API (`./.venv/bin/python -m web_backend.app`), worker (`./.venv/bin/python -m web_backend.worker`) and frontend (`cd web && npm ci && npm run dev`) in separate terminals. Open `http://127.0.0.1:5173/`. The complete instructions are in [docs/web_platform_local_setup.md](docs/web_platform_local_setup.md).
 
 ## Evidence and reports
 
@@ -66,5 +77,8 @@ Reproduce the documented benchmark with [the evaluation protocol](docs/research_
 - `scripts/` — crawling, evidence, validation, evaluation, report, and check tools.
 - `docs/` — architecture, research methods, reports, security, and reproduction.
 - `data/benchmarks/` — controlled benchmark manifests and separate evaluation labels.
+- `web/` — authenticated research dashboard frontend.
+- `web_backend/` — Flask API, account/session handling, SQLite queue, normalized research views, and worker.
+- `data/web_platform/` — private account metadata, live pipeline output and generated reports; ignored by Git.
 
 Raw evidence under `data/raw/` and browser session data are ignored by Git by default. Reviewed Phase 30 HTML examples are retained under `data/reports/phase30_20261128/`. Review every report before sharing; derived report sanitization does not make every raw artifact suitable for public release.

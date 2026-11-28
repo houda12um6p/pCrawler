@@ -1,0 +1,287 @@
+{
+  "sampleLabel": "Historical example data · selected, reviewed Phase 29–30 pipeline records",
+  "experiments": [
+    {
+      "id": "phase30-clean-reproduction",
+      "runIdentifier": "phase30_clean_reproduction_20261128T134956Z",
+      "runGroup": "Phase 30 clean-environment reproduction",
+      "date": "2026-11-28T13:49:56Z",
+      "targetFixture": "/dynamic-panels",
+      "strategy": "bfs",
+      "status": "completed",
+      "statesVisited": 4,
+      "browserActions": 27,
+      "explorationActions": 12,
+      "apiObservationEvents": 1,
+      "elapsedSeconds": 37.018,
+      "modelUsage": [
+        { "component": "Exploration", "mode": "Deterministic BFS", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Behavior Analysis", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Validation Planning", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 }
+      ],
+      "errors": [],
+      "reportPath": "/reports/phase30_clean_reproduction.html",
+      "findings": [
+        {
+          "findingId": "finding-a035d3da2703133a5f42",
+          "apiMethod": "HTMLCanvasElement.prototype.toDataURL",
+          "observationCategory": "newly_attributed_action",
+          "eventCount": 1,
+          "interactionPath": ["tab:Specifications", "details:Technical Information"],
+          "provenance": { "status": "measured", "kind": "inline", "originRelationship": "same_origin" },
+          "analysis": {
+            "classification": "insufficient_evidence",
+            "source": "deterministic_behavior_baseline",
+            "proposedClassification": null,
+            "proposalStatus": "not_requested",
+            "supportingEvidence": [],
+            "missingEvidence": ["api_argument_characteristics", "application_purpose_evidence", "cross_event_patterns", "data_transmission", "functional_context", "script_provenance", "script_purpose_context", "validation_assessment"],
+            "limitations": ["An API method and action association do not establish behavior purpose.", "No independent purpose evidence was recorded."]
+          },
+          "validation": {
+            "assessment": "reproducible_action_associated",
+            "requestedRepetitions": 5,
+            "completedTrials": 5,
+            "incompleteTrials": 0,
+            "conditions": {
+              "full_path": { "completed": 5, "targetEventTrials": 5 },
+              "prefix_control": { "completed": 5, "targetEventTrials": 0 },
+              "no_action_control": { "completed": 5, "targetEventTrials": 0 }
+            }
+          },
+          "sourceReference": "crawl.json#state-3"
+        }
+      ]
+    },
+    {
+      "id": "phase30-reproduction",
+      "runIdentifier": "phase30_reproduction_20261128T134735Z",
+      "runGroup": "Phase 30 project-environment reproduction",
+      "date": "2026-11-28T13:47:35Z",
+      "targetFixture": "/dynamic-panels",
+      "strategy": "bfs",
+      "status": "completed",
+      "statesVisited": 4,
+      "browserActions": 27,
+      "explorationActions": 12,
+      "apiObservationEvents": 1,
+      "elapsedSeconds": 37.085,
+      "modelUsage": [
+        { "component": "Exploration", "mode": "Deterministic BFS", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Behavior Analysis", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Validation Planning", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 }
+      ],
+      "errors": [],
+      "reportPath": "/reports/phase30_reproduction.html",
+      "findings": [
+        {
+          "findingId": "finding-2dfa85e66d989fe555b8",
+          "apiMethod": "HTMLCanvasElement.prototype.toDataURL",
+          "observationCategory": "newly_attributed_action",
+          "eventCount": 1,
+          "interactionPath": ["tab:Specifications", "details:Technical Information"],
+          "provenance": { "status": "measured", "kind": "inline", "originRelationship": "same_origin" },
+          "analysis": {
+            "classification": "insufficient_evidence",
+            "source": "deterministic_behavior_baseline",
+            "proposedClassification": null,
+            "proposalStatus": "not_requested",
+            "supportingEvidence": [],
+            "missingEvidence": ["api_argument_characteristics", "application_purpose_evidence", "cross_event_patterns", "data_transmission", "functional_context", "script_provenance", "script_purpose_context", "validation_assessment"],
+            "limitations": ["An API method and action association do not establish behavior purpose.", "No independent purpose evidence was recorded."]
+          },
+          "validation": {
+            "assessment": "reproducible_action_associated",
+            "requestedRepetitions": 5,
+            "completedTrials": 5,
+            "incompleteTrials": 0,
+            "conditions": {
+              "full_path": { "completed": 5, "targetEventTrials": 5 },
+              "prefix_control": { "completed": 5, "targetEventTrials": 0 },
+              "no_action_control": { "completed": 5, "targetEventTrials": 0 }
+            }
+          },
+          "sourceReference": "crawl.json#state-3"
+        }
+      ]
+    },
+    {
+      "id": "ablation-behavior-fallback",
+      "runIdentifier": "C_ai_analysis",
+      "runGroup": "ablation_20261128T123832Z",
+      "date": "2026-11-28T12:38:32Z",
+      "targetFixture": "/dynamic-panels",
+      "strategy": "bfs",
+      "status": "completed",
+      "statesVisited": 4,
+      "browserActions": 23,
+      "explorationActions": 8,
+      "apiObservationEvents": 1,
+      "elapsedSeconds": 62.762,
+      "modelUsage": [
+        { "component": "Exploration", "mode": "Deterministic BFS", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Behavior Analysis", "mode": "Qwen proposal rejected; deterministic fallback", "calls": 1, "accepted": 0, "fallbacks": 1, "proposedClassification": "potentially_fingerprinting_related" },
+        { "component": "Validation Planning", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 }
+      ],
+      "errors": [],
+      "reportPath": "/reports/deterministic_fallback.html",
+      "findings": [
+        {
+          "findingId": "finding-03d230a4ad48dc27ccae",
+          "apiMethod": "HTMLCanvasElement.prototype.toDataURL",
+          "observationCategory": "newly_attributed_action",
+          "eventCount": 1,
+          "interactionPath": ["tab:Specifications", "details:Technical Information"],
+          "provenance": { "status": "measured", "kind": "inline", "originRelationship": "same_origin" },
+          "analysis": {
+            "classification": "insufficient_evidence",
+            "source": "deterministic_baseline_fallback",
+            "proposedClassification": "potentially_fingerprinting_related",
+            "proposalStatus": "rejected",
+            "supportingEvidence": [],
+            "missingEvidence": ["api_argument_characteristics", "application_purpose_evidence", "cross_event_patterns", "data_transmission", "functional_context", "script_provenance", "script_purpose_context", "validation_assessment"],
+            "limitations": ["The model proposal was rejected by the existing evidence contract.", "An API method and action association do not establish behavior purpose."]
+          },
+          "validation": {
+            "assessment": "reproducible_action_associated",
+            "requestedRepetitions": 5,
+            "completedTrials": 5,
+            "incompleteTrials": 0,
+            "conditions": {
+              "full_path": { "completed": 5, "targetEventTrials": 5 },
+              "prefix_control": { "completed": 5, "targetEventTrials": 0 },
+              "no_action_control": { "completed": 5, "targetEventTrials": 0 }
+            }
+          },
+          "sourceReference": "crawl.json#state-3"
+        }
+      ]
+    },
+    {
+      "id": "ablation-deterministic",
+      "runIdentifier": "A_deterministic",
+      "runGroup": "ablation_20261128T123832Z",
+      "date": "2026-11-28T12:38:32Z",
+      "targetFixture": "/dynamic-panels",
+      "strategy": "bfs",
+      "status": "completed",
+      "statesVisited": 4,
+      "browserActions": 23,
+      "explorationActions": 8,
+      "apiObservationEvents": 1,
+      "elapsedSeconds": 36.172,
+      "modelUsage": [
+        { "component": "Exploration", "mode": "Deterministic BFS", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Behavior Analysis", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Validation Planning", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 }
+      ],
+      "errors": [],
+      "reportPath": "/reports/complete_controlled.html",
+      "findings": [
+        {
+          "findingId": "finding-fc06d5135ad8e8b27f90",
+          "apiMethod": "HTMLCanvasElement.prototype.toDataURL",
+          "observationCategory": "newly_attributed_action",
+          "eventCount": 1,
+          "interactionPath": ["tab:Specifications", "details:Technical Information"],
+          "provenance": { "status": "measured", "kind": "inline", "originRelationship": "same_origin" },
+          "analysis": {
+            "classification": "insufficient_evidence",
+            "source": "deterministic_behavior_baseline",
+            "proposedClassification": null,
+            "proposalStatus": "not_requested",
+            "supportingEvidence": [],
+            "missingEvidence": ["api_argument_characteristics", "application_purpose_evidence", "cross_event_patterns", "data_transmission", "functional_context", "script_provenance", "script_purpose_context", "validation_assessment"],
+            "limitations": ["An API method and action association do not establish behavior purpose.", "No independent purpose evidence was recorded."]
+          },
+          "validation": {
+            "assessment": "reproducible_action_associated",
+            "requestedRepetitions": 5,
+            "completedTrials": 5,
+            "incompleteTrials": 0,
+            "conditions": {
+              "full_path": { "completed": 5, "targetEventTrials": 5 },
+              "prefix_control": { "completed": 5, "targetEventTrials": 0 },
+              "no_action_control": { "completed": 5, "targetEventTrials": 0 }
+            }
+          },
+          "sourceReference": "crawl.json#state-3"
+        }
+      ]
+    },
+    {
+      "id": "ablation-ai-exploration",
+      "runIdentifier": "B_ai_exploration",
+      "runGroup": "ablation_20261128T123832Z",
+      "date": "2026-11-28T12:38:32Z",
+      "targetFixture": "/dynamic-panels",
+      "strategy": "agent",
+      "status": "completed",
+      "statesVisited": 4,
+      "browserActions": 23,
+      "explorationActions": 8,
+      "apiObservationEvents": 1,
+      "elapsedSeconds": 60.381,
+      "modelUsage": [
+        { "component": "Exploration", "mode": "Qwen Exploration Agent", "calls": 6, "accepted": 6, "fallbacks": 0, "meanLatencySeconds": 4.322 },
+        { "component": "Behavior Analysis", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Validation Planning", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 }
+      ],
+      "errors": [],
+      "reportPath": "/reports/complete_controlled.html",
+      "findings": [
+        {
+          "findingId": "finding-ae88c595efbb0a412c2d",
+          "apiMethod": "HTMLCanvasElement.prototype.toDataURL",
+          "observationCategory": "newly_attributed_action",
+          "eventCount": 1,
+          "interactionPath": ["tab:Specifications", "details:Technical Information"],
+          "provenance": { "status": "measured", "kind": "inline", "originRelationship": "same_origin" },
+          "analysis": {
+            "classification": "insufficient_evidence",
+            "source": "deterministic_behavior_baseline",
+            "proposedClassification": null,
+            "proposalStatus": "not_requested",
+            "supportingEvidence": [],
+            "missingEvidence": ["api_argument_characteristics", "application_purpose_evidence", "cross_event_patterns", "data_transmission", "functional_context", "script_provenance", "script_purpose_context", "validation_assessment"],
+            "limitations": ["An API method and action association do not establish behavior purpose.", "No independent purpose evidence was recorded."]
+          },
+          "validation": {
+            "assessment": "reproducible_action_associated",
+            "requestedRepetitions": 5,
+            "completedTrials": 5,
+            "incompleteTrials": 0,
+            "conditions": {
+              "full_path": { "completed": 5, "targetEventTrials": 5 },
+              "prefix_control": { "completed": 5, "targetEventTrials": 0 },
+              "no_action_control": { "completed": 5, "targetEventTrials": 0 }
+            }
+          },
+          "sourceReference": "crawl.json#state-3"
+        }
+      ]
+    },
+    {
+      "id": "qwen-exploration-failed",
+      "runIdentifier": "full_optional_qwen_20261128T1240",
+      "runGroup": "Phase 29 optional-agent attempt",
+      "date": "2026-11-28T12:40:00Z",
+      "targetFixture": null,
+      "strategy": "agent",
+      "status": "partial_failure",
+      "statesVisited": null,
+      "browserActions": 0,
+      "explorationActions": 0,
+      "apiObservationEvents": null,
+      "elapsedSeconds": 9.925,
+      "modelUsage": [
+        { "component": "Exploration", "mode": "Qwen requested; stage failed before model use", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Behavior Analysis", "mode": "Skipped upstream failure", "calls": 0, "accepted": 0, "fallbacks": 0 },
+        { "component": "Validation Planning", "mode": "Skipped upstream failure", "calls": 0, "accepted": 0, "fallbacks": 0 }
+      ],
+      "errors": ["Exploration failed before producing crawler evidence."],
+      "reportPath": "/reports/incomplete_run.html",
+      "findings": []
+    }
+  ]
+}

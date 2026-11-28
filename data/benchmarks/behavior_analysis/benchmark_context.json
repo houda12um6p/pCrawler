@@ -1,0 +1,4 @@
+{
+  "source_type": "controlled_or_constructed_behavior_analysis_benchmark",
+  "description": "Context statements are benchmark-authored scenarios or deterministic local fixture facts. They are not claims about external websites or measured pCrawler telemetry."
+}

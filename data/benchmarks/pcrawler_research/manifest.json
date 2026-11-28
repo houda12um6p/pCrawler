@@ -1,0 +1,18 @@
+{
+  "benchmark_version": "1.0",
+  "description": "Controlled local fixtures. This manifest contains only crawl-facing routes and budgets.",
+  "development": [
+    {"scenario_id": "dev_dynamic_panels", "route": "/dynamic-panels", "max_depth": 2, "max_expansions": 10, "max_states": 20},
+    {"scenario_id": "dev_dialog_flow", "route": "/dialog-flow", "max_depth": 2, "max_expansions": 8, "max_states": 20},
+    {"scenario_id": "dev_validator_portability", "route": "/validator-portability", "max_depth": 2, "max_expansions": 8, "max_states": 20}
+  ],
+  "held_out": [
+    {"scenario_id": "held_research_store", "route": "/research-store", "max_depth": 3, "max_expansions": 16, "max_states": 24},
+    {"scenario_id": "held_feedback_benchmark", "route": "/feedback-benchmark", "max_depth": 3, "max_expansions": 16, "max_states": 24},
+    {"scenario_id": "held_branching", "route": "/branching", "max_depth": 2, "max_expansions": 10, "max_states": 20},
+    {"scenario_id": "held_overlay_flow", "route": "/overlay-flow", "max_depth": 2, "max_expansions": 10, "max_states": 20},
+    {"scenario_id": "held_validator_navigation", "route": "/validator-navigation", "max_depth": 2, "max_expansions": 8, "max_states": 20},
+    {"scenario_id": "held_journey", "route": "/journey", "max_depth": 2, "max_expansions": 8, "max_states": 20},
+    {"scenario_id": "held_attribution", "route": "/attribution", "max_depth": 2, "max_expansions": 8, "max_states": 20}
+  ]
+}

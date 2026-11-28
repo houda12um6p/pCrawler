@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Readiness Flow</title>
+</head>
+<body>
+  <main>
+    <h1>Readiness Flow Home</h1>
+    <p id="status">Rendering interface</p>
+  </main>
+  <script>
+    const pulse = setInterval(() => {
+      fetch("/readiness-flow/pulse", { method: "POST" }).catch(() => {});
+    }, 50);
+    setTimeout(() => {
+      const button = document.createElement("button");
+      button.id = "runReadinessCanvas";
+      button.type = "button";
+      button.textContent = "Run Canvas Test";
+      button.addEventListener("click", () => {
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        context.fillText("Readiness Flow", 1, 10);
+        canvas.toDataURL();
+        button.hidden = true;
+        document.getElementById("status").textContent = "Canvas operation executed successfully!";
+      });
+      document.querySelector("main").append(button);
+    }, 300);
+    window.addEventListener("beforeunload", () => clearInterval(pulse));
+  </script>
+</body>
+</html>

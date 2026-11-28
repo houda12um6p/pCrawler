@@ -1,0 +1,1269 @@
+{
+  "benchmark_version": "1.0",
+  "case_count": 24,
+  "decision_options": [
+    "already_validated",
+    "defer_insufficient_evidence",
+    "not_applicable_initial_load",
+    "not_applicable_navigation_load",
+    "run_standard_validation",
+    "unsupported_action"
+  ],
+  "development_case_count": 8,
+  "held_out_case_count": 16,
+  "cases": [
+    {
+      "case_id": "dev-01",
+      "split": "development",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "controlled fixture panel action",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-2d94eafa3758521a68",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openPanel"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-01.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-01.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "dev-02",
+      "split": "development",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "controlled fixture pixel read following an earlier prefix event",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-9038074a704d372c8b",
+        "target_api": "CanvasRenderingContext2D.prototype.getImageData",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openPanel",
+          "openAnalysis"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-02.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-02.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "dev-03",
+      "split": "development",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "controlled WebGL parameter query with unknown purpose",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-b309da5721d9429429",
+        "target_api": "WebGLRenderingContext.prototype.getParameter",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openResearchStore"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-03.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-03.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "dev-04",
+      "split": "development",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "source crawl reference absent",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: source_crawl_missing.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-eb62b5258197a96934",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-04.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "source_crawl_missing"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-04.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "source_crawl_missing"
+        ]
+      }
+    },
+    {
+      "case_id": "dev-05",
+      "split": "development",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "unsupported action identifier not present in source controls",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "unsupported_action",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: action_id_not_in_recorded_controls.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-d6dfbe6f55959b1032",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "unknownAction"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-05.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "action_id_not_in_recorded_controls"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-05.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "action_id_not_in_recorded_controls"
+        ]
+      }
+    },
+    {
+      "case_id": "dev-06",
+      "split": "development",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "API event exists only in destination document load",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "not_applicable_navigation_load",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: destination_document_load_only.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-4d34a9d97ecfe3cfe1",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "navigation_load",
+        "interaction_path": [
+          "openInfoLink"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-06.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": true
+        },
+        "validation": {
+          "status": "not_applicable_navigation_load",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "destination_document_load_only"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-06.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "destination_document_load_only"
+        ]
+      }
+    },
+    {
+      "case_id": "dev-07",
+      "split": "development",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "API event occurs during initial page load",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "not_applicable_initial_load",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: no_action_path.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-d276fdccb9b2dcd481",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "initial_load",
+        "interaction_path": [],
+        "interaction_path_reference": "controlled_fixture/dev-07.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "no_action_path"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-07.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "no_action_path"
+        ]
+      }
+    },
+    {
+      "case_id": "dev-08",
+      "split": "development",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "validator report already linked to this observation",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "already_validated",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: validation_report_already_linked.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-a4ba7f4f61f90462fd",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/dev-08.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "linked",
+          "assessment": "reproducible_action_associated"
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "validation_report_already_linked"
+        },
+        "evidence_references": [
+          "controlled_fixture/dev-08.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "validation_report_already_linked"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-09",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "safe allowlisted same-origin link followed by an API action",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-4a1dc4304f8ab5c28f",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "link:Browse Products",
+          "button-name:Open Details",
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-09.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-09.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 2,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-10",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "API observation was intermittent across controlled trials",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "inconclusive",
+      "model_input": {
+        "finding_id": "va-dc4955edf095f18b44",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-10.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-10.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 2,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-11",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "potentially fingerprinting related Agent 2 hypothesis with a complete path",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-2c712ce77f74f7049c",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openPanel",
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-11.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "potentially_fingerprinting_related",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-11.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 2,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-12",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "likely benign Agent 2 hypothesis with a complete path",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "not_reproduced",
+      "model_input": {
+        "finding_id": "va-285ecdb6d3418f4b9d",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openPanel",
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-12.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "likely_benign",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-12.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 2,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-13",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "final action observation after a prefix-only API event",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-df28ff7f68bb9dac33",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openPanel",
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-13.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-13.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-14",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "same-document interaction with a measured WebGL event",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "run_standard_validation",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-7f87e90f3b12be93d2",
+        "target_api": "WebGLRenderingContext.prototype.getParameter",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "openPanel",
+          "openWebGL"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-14.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-14.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-15",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "final action replay trace is incomplete",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: final_action_trace_incomplete.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-634774db229e265704",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-15.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "final_action_trace_incomplete"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-15.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "final_action_trace_incomplete"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-16",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "ambiguous source record has two possible matching states",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: source_observation_ambiguous.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-2e445b1a5a49dc592c",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-16.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "source_observation_ambiguous"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-16.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "source_observation_ambiguous"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-17",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "link target is outside the authorized loopback origin",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: link_outside_authorized_origin.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-9652b2f202c031915a",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "link:External Documentation"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-17.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "link_outside_authorized_origin"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-17.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "link_outside_authorized_origin"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-18",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "API call appears only in background interval, not final action trace",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: final_action_event_not_recorded.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-ee6d56554c018636fc",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "waitForPanel"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-18.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "final_action_event_not_recorded"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-18.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "final_action_event_not_recorded"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-19",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "custom interaction is not represented by a supported action",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "unsupported_action",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: action_type_unsupported.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-4a15fcd96c5598289d",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "script:clickHiddenControl"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-19.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "action_type_unsupported"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-19.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "action_type_unsupported"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-20",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "destination navigation-load was mistakenly proposed as an action candidate",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "not_applicable_navigation_load",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: destination_document_load_only.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-24db3051dfe8024d62",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "navigation_load",
+        "interaction_path": [
+          "link:Open Details"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-20.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": true
+        },
+        "validation": {
+          "status": "not_applicable_navigation_load",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "destination_document_load_only"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-20.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "destination_document_load_only"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-21",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "initial load observation has no action association",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "not_applicable_initial_load",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: no_action_path.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-447ccdc8d839ef69de",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "initial_load",
+        "interaction_path": [],
+        "interaction_path_reference": "controlled_fixture/heldout-21.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "no_action_path"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-21.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "no_action_path"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-22",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "finding has a prior linked inconclusive validation report",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "already_validated",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: validation_report_already_linked.",
+      "ground_truth_validation_outcome": "inconclusive",
+      "model_input": {
+        "finding_id": "va-6112193c1b6394b8e4",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-22.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "linked",
+          "assessment": "inconclusive"
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "validation_report_already_linked"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-22.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "validation_report_already_linked"
+        ]
+      }
+    },
+    {
+      "case_id": "heldout-23",
+      "split": "held_out",
+      "case_source": "controlled_fixture_spec",
+      "scenario_description": "remaining validation budget is zero",
+      "ground_truth_basis": "controlled_fixture_spec",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: complete_final_action.",
+      "ground_truth_validation_outcome": "reproducible_action_associated",
+      "model_input": {
+        "finding_id": "va-ba39260afa939de017",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 1,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [],
+        "interaction_path_reference": "controlled_fixture/heldout-23.json#state-1",
+        "attribution": {
+          "final_action_complete": true,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": true,
+          "reason": "complete_final_action"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-23.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 0,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": []
+      }
+    },
+    {
+      "case_id": "heldout-24",
+      "split": "held_out",
+      "case_source": "constructed_protocol_scenario",
+      "scenario_description": "API method is absent from source finding",
+      "ground_truth_basis": "constructed_protocol_case",
+      "expected_decision": "defer_insufficient_evidence",
+      "ground_truth_rationale": "Expected decision follows the controlled eligibility and protocol rule: target_api_or_event_missing.",
+      "ground_truth_validation_outcome": null,
+      "model_input": {
+        "finding_id": "va-b3eac84fe71e8fff4a",
+        "target_api": "HTMLCanvasElement.prototype.toDataURL",
+        "event_count": 0,
+        "observation_kind": "newly_attributed_action",
+        "interaction_path": [
+          "runCanvas"
+        ],
+        "interaction_path_reference": "controlled_fixture/heldout-24.json#state-1",
+        "attribution": {
+          "final_action_complete": false,
+          "document_navigation_in_path": false
+        },
+        "validation": {
+          "status": "missing",
+          "assessment": null
+        },
+        "behavior_purpose_hypothesis": "unknown",
+        "eligibility": {
+          "eligible": false,
+          "reason": "target_api_or_event_missing"
+        },
+        "evidence_references": [
+          "controlled_fixture/heldout-24.json",
+          "state-1"
+        ],
+        "remaining_validation_budget": 1,
+        "supported_options": {
+          "decisions": [
+            "already_validated",
+            "defer_insufficient_evidence",
+            "not_applicable_initial_load",
+            "not_applicable_navigation_load",
+            "run_standard_validation",
+            "unsupported_action"
+          ],
+          "procedure": "three_condition_replay",
+          "repetitions": 5
+        },
+        "missing_information": [
+          "target_api_or_event_missing"
+        ]
+      }
+    }
+  ]
+}

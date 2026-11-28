@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Overlay Flow</title>
+  <style>
+    #unknownOverlay {
+      background: rgba(0, 0, 0, 0.5);
+      inset: 0;
+      position: fixed;
+      z-index: 2;
+    }
+    #informationBanner {
+      background: white;
+      bottom: 0;
+      padding: 20px;
+      position: fixed;
+      right: 0;
+      width: 260px;
+      z-index: 1;
+    }
+    #blockedByBanner {
+      bottom: 20px;
+      position: fixed;
+      right: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="pageHeading">Overlay Flow Home</h1>
+    <p id="message"></p>
+    <button id="runOverlayCanvas" type="button">Run Canvas Test</button>
+    <button id="showUnknownOverlay" type="button">Show Information Overlay</button>
+    <button id="openWelcome" type="button">Open Welcome Dialog</button>
+    <button id="blockedByBanner" type="button">Blocked Background Action</button>
+    <button id="hiddenOverlayAction" type="button" hidden>Hidden Action</button>
+  </main>
+  <dialog id="welcomeDialog" aria-labelledby="welcomeHeading">
+    <h1 id="welcomeHeading">Overlay Welcome</h1>
+    <p>Dismiss this welcome dialog to continue.</p>
+    <button aria-label="Dismiss Welcome Dialog">Dismiss</button>
+    <button id="acceptOverlay" type="button">Accept Cookies</button>
+    <button id="disabledOverlayAction" type="button" disabled>Disabled Action</button>
+  </dialog>
+  <div id="informationBanner" role="dialog" aria-label="Information Banner">Informational banner</div>
+  <div id="unknownOverlay" hidden>Information overlay</div>
+  <script>
+    const dialog = document.getElementById("welcomeDialog")
+    const heading = document.getElementById("pageHeading")
+    const message = document.getElementById("message")
+
+    dialog.showModal()
+
+    document.querySelector('[aria-label="Dismiss Welcome Dialog"]').addEventListener("click", () => {
+      dialog.close()
+      heading.textContent = "Overlay Flow Home"
+    })
+
+    document.getElementById("openWelcome").addEventListener("click", () => {
+      dialog.showModal()
+      heading.textContent = "Overlay Flow Home"
+    })
+
+    document.getElementById("runOverlayCanvas").addEventListener("click", () => {
+      const canvas = document.createElement("canvas")
+      const context = canvas.getContext("2d")
+      context.fillRect(0, 0, 4, 4)
+      canvas.toDataURL()
+      heading.textContent = "Overlay Canvas Complete"
+      message.textContent = "Canvas operation executed successfully!"
+    })
+
+    document.getElementById("showUnknownOverlay").addEventListener("click", () => {
+      document.getElementById("unknownOverlay").hidden = false
+      heading.textContent = "Unknown Overlay Active"
+    })
+  </script>
+</body>
+</html>

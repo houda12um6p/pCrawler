@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>pCrawler research report — full_optional_qwen_20261128T1240</title><style>
+:root{color-scheme:light;--ink:#17212b;--muted:#556575;--line:#d8e0e7;--accent:#176b87;--soft:#f3f7f9}
+*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:32px auto;padding:0 24px}header{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent);padding:28px 32px;margin-bottom:20px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.35rem;margin:0 0 16px}h3{font-size:1.12rem}h4{font-size:.98rem;margin:22px 0 8px;color:#203a4d}
+p{margin:8px 0}section,.finding{background:#fff;border:1px solid var(--line);padding:22px 26px;margin:16px 0}.finding{border-left:3px solid var(--accent)}
+.facts{display:grid;grid-template-columns:minmax(140px, .7fr) 2fr;gap:5px 16px}dt{font-weight:650;color:#33495a}dd{margin:0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{background:var(--soft);padding:12px 14px;border:1px solid var(--line)}.metric strong{display:block;font-size:1.05rem;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:.92rem}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--soft)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}.badge{display:inline-block;padding:3px 9px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-weight:650}
+.notice{border-left:4px solid #c18a2c;padding:10px 14px;background:#fff8e8}.muted,.empty,footer{color:var(--muted)}footer{padding:20px 0 36px;font-size:.9rem}
+@media print{body{background:#fff;font-size:10.5pt}main{max-width:none;margin:0;padding:0}header,section,.finding{break-inside:avoid;border-color:#aeb8c1;box-shadow:none}.finding{break-inside:auto}h2,h3,h4{break-after:avoid}table{break-inside:avoid}}
+</style></head><body><main>
+<header><p class="muted">Interaction-aware browser API observation and validation</p><h1>Research run report</h1><p><span class="badge">partial_failure</span> &nbsp; Run <code>full_optional_qwen_20261128T1240</code></p>
+<p>API activity and reproducible action association are reported separately from purpose interpretation.</p></header>
+<section><h2>Experiment overview</h2><div class="grid">
+<div class="metric">Target origin<strong>Not recorded</strong></div><div class="metric">Strategy<strong>agent</strong></div>
+<div class="metric">Elapsed time<strong>9.92493289799313 seconds</strong></div><div class="metric">Validation execution<strong>Yes</strong></div>
+<div class="metric">Budgets<strong>{&quot;max_browser_actions&quot;: 120, &quot;max_expansions&quot;: 6, &quot;max_findings&quot;: 3, &quot;max_llm_calls&quot;: 8, &quot;max_repetitions&quot;: 5, &quot;max_states&quot;: 20, &quot;max_validations&quot;: 1, &quot;wall_clock_seconds&quot;: 900}</strong></div><div class="metric">Optional agents<strong>{&quot;behavior_analysis_qwen&quot;: true, &quot;validation_planning_qwen&quot;: true}</strong></div>
+</div><h3>Pipeline stages</h3><table><thead><tr><th>Stage</th><th>Status</th><th>Method/producer</th><th>Error</th></tr></thead><tbody><tr><td>exploration</td><td>failed</td><td>existing crawler CLI</td><td>exploration_failed:1</td></tr><tr><td>evidence_construction</td><td>skipped</td><td>upstream exploration unavailable</td><td>exploration_unavailable</td></tr><tr><td>behavior_analysis</td><td>skipped</td><td>upstream exploration unavailable</td><td>exploration_unavailable</td></tr><tr><td>validation_planning</td><td>skipped</td><td>upstream exploration unavailable</td><td>exploration_unavailable</td></tr><tr><td>final_evidence_linking</td><td>skipped</td><td>upstream exploration unavailable</td><td>exploration_unavailable</td></tr></tbody></table></section>
+<section><h2>Exploration results</h2><div class="grid">
+<div class="metric">States<strong>0</strong></div><div class="metric">Expansions<strong>0</strong></div>
+<div class="metric">Browser actions<strong>0</strong></div><div class="metric">API observations<strong>0</strong></div>
+<div class="metric">Distinct findings<strong>0</strong></div><div class="metric">Run status<strong>partial_failure</strong></div></div>
+<p>Exploration errors and stop limits are listed with the stage record and below when present. A missing event is not a negative finding.</p></section>
+<section><h2>Findings and interpretations</h2><p class="empty">No research findings were recorded. This is not evidence that the page has no relevant behavior.</p></section>
+<section><h2>Model and resource use</h2><p>Total browser actions: 0; validation condition trials: 0; validation procedures: 0; model calls: 0.</p>
+<table><thead><tr><th>Component</th><th>Requested</th><th>Accepted decisions</th><th>Fallbacks</th><th>Calls</th><th>Mean latency (s)</th><th>Prompt tokens</th><th>Completion tokens</th></tr></thead><tbody><tr><td>exploration</td><td>Yes</td><td>0</td><td>0</td><td>0</td><td>Not recorded</td><td>Not recorded</td><td>Not recorded</td></tr><tr><td>behavior_analysis</td><td>Yes</td><td>0</td><td>0</td><td>0</td><td>Not recorded</td><td>Not recorded</td><td>Not recorded</td></tr><tr><td>validation_planning</td><td>Yes</td><td>0</td><td>0</td><td>0</td><td>Not recorded</td><td>Not recorded</td><td>Not recorded</td></tr></tbody></table></section>
+<section><h2>Errors and limitations</h2><ul><li><strong>exploration</strong> · RuntimeError: exploration_failed:1</li></ul>
+<p class="notice">An observed browser API call does not establish fingerprinting purpose. A reproducible action association does not prove tracking. Model hypotheses can be uncertain or rejected by deterministic contracts.</p>
+<p>Playwright request routing and loopback checks are not a complete operating-system network sandbox. They do not establish containment of every DNS, WebSocket, browser-internal, or system-level network path. Controlled fixture findings do not automatically generalize to public websites.</p>
+<p>Missing, skipped, failed, or incomplete stages must not be interpreted as successful negative results.</p></section>
+<footer>Generated offline from finalized pipeline evidence. Dynamic values are escaped and sensitive URL query values are omitted.</footer></main></body></html>

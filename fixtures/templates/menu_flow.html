@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Menu Flow</title>
+  <style>
+    #menuBackdrop, #unknownPopup {
+      inset: 0;
+      position: fixed;
+    }
+    #menuBackdrop {
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1;
+    }
+    #optionsMenu {
+      background: white;
+      left: 20px;
+      padding: 20px;
+      position: fixed;
+      top: 60px;
+      z-index: 2;
+    }
+    #unknownPopup {
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 3;
+    }
+  </style>
+</head>
+<body>
+  {% if page == "info" %}
+  <main>
+    <h1>Menu Information</h1>
+    <button id="runInformationCanvas" type="button">Run Information Canvas</button>
+  </main>
+  <script>
+    document.getElementById("runInformationCanvas").addEventListener("click", () => {
+      const canvas = document.createElement("canvas")
+      const context = canvas.getContext("2d")
+      context.fillRect(0, 0, 4, 4)
+      canvas.toDataURL()
+    })
+  </script>
+  {% else %}
+  <main>
+    <h1 id="pageHeading">Menu Flow Home</h1>
+    <p id="message"></p>
+    <button id="openOptions" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="optionsMenu">Open Options Menu</button>
+    <button id="backgroundAction" type="button">Background Action</button>
+    <button id="showUnknownPopup" type="button">Show Unknown Popup</button>
+    <button id="returnMenuHome" type="button" hidden>Return Home</button>
+  </main>
+  <div id="menuBackdrop" hidden></div>
+  <div id="optionsMenu" role="menu" aria-label="Options Menu" hidden>
+    <button role="menuitem" data-pcrawler-safe-menu-action="true" aria-label="View Technical Preview">Preview</button>
+    <a role="menuitem" href="/menu-flow/info">Read Information</a>
+    <button role="menuitem" disabled>Disabled Item</button>
+    <button role="menuitem" data-pcrawler-safe-menu-action="true">Account Settings</button>
+    <button role="menuitem" data-pcrawler-safe-menu-action="true">Duplicate Item</button>
+    <button role="menuitem" data-pcrawler-safe-menu-action="true">Duplicate Item</button>
+  </div>
+  <div id="unknownPopup" hidden>Unknown popup</div>
+  <script>
+    const heading = document.getElementById("pageHeading")
+    const message = document.getElementById("message")
+    const trigger = document.getElementById("openOptions")
+    const menu = document.getElementById("optionsMenu")
+    const backdrop = document.getElementById("menuBackdrop")
+
+    function closeMenu() {
+      menu.hidden = true
+      backdrop.hidden = true
+      trigger.setAttribute("aria-expanded", "false")
+    }
+
+    trigger.addEventListener("click", () => {
+      menu.hidden = false
+      backdrop.hidden = false
+      trigger.setAttribute("aria-expanded", "true")
+    })
+
+    menu.querySelector('[aria-label="View Technical Preview"]').addEventListener("click", () => {
+      const canvas = document.createElement("canvas")
+      const context = canvas.getContext("2d")
+      context.fillRect(0, 0, 4, 4)
+      canvas.toDataURL()
+      closeMenu()
+      heading.textContent = "Menu Preview"
+      message.textContent = "Preview completed!"
+      document.getElementById("returnMenuHome").hidden = false
+    })
+
+    document.getElementById("returnMenuHome").addEventListener("click", () => {
+      heading.textContent = "Menu Flow Home"
+      message.textContent = ""
+      document.getElementById("returnMenuHome").hidden = true
+    })
+
+    document.getElementById("showUnknownPopup").addEventListener("click", () => {
+      document.getElementById("unknownPopup").hidden = false
+      heading.textContent = "Unknown Popup Active"
+    })
+  </script>
+  {% endif %}
+</body>
+</html>

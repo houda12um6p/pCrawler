@@ -14,24 +14,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from agents.exploration_agent import load_configuration, request_decision
-from network_safety import install_network_restriction
+from network_safety import configured_origin, install_network_restriction, permitted_request
 
 DEFAULT_URL = "http://127.0.0.1:8000/journey"
 DEFAULT_OUTPUT = "data/raw/journey_crawl.json"
 OBSERVATION_MILLISECONDS = 200
+PAGE_RENDER_MILLISECONDS = 500
+NAVIGATION_TIMEOUT_MILLISECONDS = 5000
+DOM_READY_TIMEOUT_MILLISECONDS = 5000
 
 
 def button_selector(button_id):
     return f"button[id={json.dumps(button_id)}]:visible"
-
-
-def local_url(url):
-    parsed_url = urlparse(url)
-    return (
-        parsed_url.scheme == "http"
-        and parsed_url.hostname == "127.0.0.1"
-        and parsed_url.port == 8000
-    )
 
 
 def normalized_url(url):
@@ -84,7 +78,15 @@ def safe_id_button(button):
     return not button.evaluate("element => Boolean(element.form) && element.type === 'submit'")
 
 
-def safe_link_destination(page, link, allowed_link_prefixes):
+def unobstructed(element):
+    return element.evaluate("""element => {
+        const box = element.getBoundingClientRect()
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return Boolean(top && (top === element || element.contains(top)))
+    }""")
+
+
+def safe_link_destination(page, link, allowed_link_prefixes, authorized_origin):
     href = link.get_attribute("href")
     name = action_text(link).lower()
 
@@ -99,7 +101,7 @@ def safe_link_destination(page, link, allowed_link_prefixes):
     destination = urljoin(page.url, href)
     parsed_url = urlparse(destination)
 
-    if parsed_url.scheme not in {"http", "https"} or not local_url(destination) or "%" in parsed_url.path or "\\" in parsed_url.path:
+    if parsed_url.scheme not in {"http", "https"} or not permitted_request(destination, authorized_origin) or "%" in parsed_url.path or "\\" in parsed_url.path:
         return None
     if any(word in f"{parsed_url.path.lower()} {name}" for word in ["logout", "delete", "remove", "payment", "checkout", "purchase", "billing", "account"]):
         return None
@@ -111,6 +113,14 @@ def safe_link_destination(page, link, allowed_link_prefixes):
 
 def link_action(name, destination):
     return f"link:{json.dumps({'name': name, 'url': destination}, sort_keys=True, separators=(',', ':'))}"
+
+
+def menu_link_action(menu, name, destination):
+    return f"menu-link:{json.dumps({'menu': menu, 'name': name, 'url': destination}, sort_keys=True, separators=(',', ':'))}"
+
+
+def menu_button_action(menu, name):
+    return f"menu-button:{json.dumps({'menu': menu, 'name': name}, sort_keys=True, separators=(',', ':'))}"
 
 
 def valid_tab_panel(page, tab):
@@ -144,36 +154,77 @@ def dialog_name(page, dialog):
 
     if label:
         return label
-    if not labelled_by:
-        return ""
+    if labelled_by:
+        labels = []
+        for identifier in labelled_by:
+            element = page.locator(f"[id={json.dumps(identifier)}]")
+            if element.count() != 1:
+                return ""
+            text = action_text(element)
+            if not text:
+                return ""
+            labels.append(text)
+        return " ".join(labels)
 
-    labels = []
-    for identifier in labelled_by:
-        element = page.locator(f"[id={json.dumps(identifier)}]")
-        if element.count() != 1:
-            return ""
-        text = action_text(element)
-        if not text:
-            return ""
-        labels.append(text)
+    for selector in ["h1", "h2", "[role=heading]"]:
+        headings = dialog.locator(selector)
+        names = []
+        dialog_box = dialog.bounding_box()
+        for index in range(headings.count()):
+            heading = headings.nth(index)
+            name = action_text(heading)
+            heading_box = heading.bounding_box()
+            if (
+                heading.is_visible()
+                and name
+                and heading_box
+                and dialog_box
+                and heading_box["y"] < dialog_box["y"] + dialog_box["height"] / 2
+            ):
+                names.append(name)
+        if len(names) == 1:
+            return names[0]
 
-    return " ".join(labels)
+    return ""
+
+
+def blocking_overlay_present(page):
+    return page.evaluate("""() => {
+        return [...document.body.querySelectorAll('*')].some(element => {
+            const style = getComputedStyle(element)
+            const box = element.getBoundingClientRect()
+            return style.position === 'fixed'
+                && style.pointerEvents !== 'none'
+                && style.display !== 'none'
+                && style.visibility !== 'hidden'
+                && box.width >= window.innerWidth * .9
+                && box.height >= window.innerHeight * .9
+        })
+    }""")
+
+
+def foreground_overlay_dialog(page, dialog):
+    if dialog.evaluate("element => element.tagName === 'DIALOG' && element.matches(':modal')"):
+        return True
+    if dialog.get_attribute("aria-modal") == "true":
+        return True
+    if not blocking_overlay_present(page):
+        return False
+
+    return dialog.evaluate("""element => {
+        const box = element.getBoundingClientRect()
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return Boolean(top && element.contains(top))
+    }""")
 
 
 def modal_candidates(page):
     dialogs = []
-    native_dialogs = page.locator("dialog[open]")
+    candidates = page.locator("dialog[open], [role=dialog]")
 
-    for index in range(native_dialogs.count()):
-        dialog = native_dialogs.nth(index)
-        if dialog.is_visible() and dialog.evaluate("element => element.matches(':modal')"):
-            dialogs.append(dialog)
-
-    aria_dialogs = page.locator('[role="dialog"][aria-modal="true"]:not(dialog)')
-
-    for index in range(aria_dialogs.count()):
-        dialog = aria_dialogs.nth(index)
-        if dialog.is_visible():
+    for index in range(candidates.count()):
+        dialog = candidates.nth(index)
+        if dialog.is_visible() and foreground_overlay_dialog(page, dialog):
             dialogs.append(dialog)
 
     return dialogs
@@ -188,28 +239,84 @@ def active_dialogs(page):
     ]
 
 
+def nonmodal_dialog_names(page):
+    names = []
+    dialogs = page.locator("[role=dialog]")
+
+    for index in range(dialogs.count()):
+        dialog = dialogs.nth(index)
+        name = dialog_name(page, dialog)
+        if dialog.is_visible() and name and not foreground_overlay_dialog(page, dialog):
+            names.append(name)
+
+    return sorted(name for name in names if names.count(name) == 1)
+
+
+def active_menus(page):
+    menus = []
+    triggers = page.locator('[aria-haspopup="menu"][aria-expanded="true"]')
+
+    for index in range(triggers.count()):
+        trigger = triggers.nth(index)
+        name = action_text(trigger)
+        menu_id = trigger.get_attribute("aria-controls")
+
+        if not trigger.is_visible() or not name or not menu_id:
+            continue
+
+        menu = page.locator(f'[role="menu"][id={json.dumps(menu_id)}]')
+        if menu.count() != 1 or not menu.is_visible() or menu.locator('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]').count() == 0:
+            continue
+
+        menus.append((trigger, menu, name))
+
+    names = [name for _, _, name in menus]
+    return [(trigger, menu, name) for trigger, menu, name in menus if names.count(name) == 1]
+
+
 def interaction_scope(page):
     dialogs = modal_candidates(page)
 
-    if not dialogs:
-        return page, False
+    if dialogs:
+        named_dialogs = active_dialogs(page)
+        if len(dialogs) == 1 and len(named_dialogs) == 1:
+            return named_dialogs[0][0], True, None
+        return None, True, None
 
-    named_dialogs = active_dialogs(page)
-    if len(dialogs) == 1 and len(named_dialogs) == 1:
-        return named_dialogs[0][0], True
+    menus = active_menus(page)
+    if len(menus) == 1:
+        return menus[0][1], True, menus[0][2]
 
-    return None, True
+    return (None, True, None) if blocking_overlay_present(page) else (page, False, None)
 
 
 def safe_modal_button(button, modal_active):
     if not modal_active:
         return True
     name = action_text(button).lower()
-    return not any(word in name for word in ["delete", "remove", "purchase", "payment", "checkout", "billing", "account"])
+    return not any(word in name for word in ["delete", "remove", "purchase", "payment", "checkout", "billing", "account", "accept", "agree", "allow", "enable", "confirm", "submit", "sign in", "signin", "login", "log in", "authentication", "privacy", "permission", "language", "cookie", "preference"])
 
 
-def discover_buttons(page, allowed_link_prefixes):
-    scope, modal_active = interaction_scope(page)
+def safe_dismissal_button(button):
+    name = action_text(button).lower()
+    return (
+        safe_id_button(button)
+        and safe_modal_button(button, True)
+        and (name == "close" or name == "dismiss" or name.startswith("close ") or name.startswith("dismiss "))
+    )
+
+
+def safe_menu_button(button):
+    return (
+        button.get_attribute("role") == "menuitem"
+        and button.get_attribute("data-pcrawler-safe-menu-action") == "true"
+        and safe_id_button(button)
+        and safe_modal_button(button, True)
+    )
+
+
+def discover_buttons(page, allowed_link_prefixes, authorized_origin):
+    scope, modal_active, menu_name = interaction_scope(page)
     if scope is None:
         return [], {}
 
@@ -220,7 +327,13 @@ def discover_buttons(page, allowed_link_prefixes):
         button = buttons.nth(index)
         button_id = button.get_attribute("id")
 
-        if not button.is_visible() or not button.is_enabled() or not safe_id_button(button) or not safe_modal_button(button, modal_active):
+        if not button.is_visible() or not button.is_enabled() or not unobstructed(button) or not safe_id_button(button) or not safe_modal_button(button, modal_active):
+            continue
+        if menu_name:
+            name = action_text(button)
+            locator = scope.get_by_role("menuitem", name=name, exact=True)
+            if name and safe_menu_button(button) and locator.count() == 1:
+                actions.append((menu_button_action(menu_name, name), name))
             continue
         if button_id and button_id.strip():
             actions.append((button_id, action_text(button)))
@@ -228,7 +341,11 @@ def discover_buttons(page, allowed_link_prefixes):
 
         name = action_text(button)
 
-        if button.get_attribute("type") == "button" and button.get_attribute("role") != "tab" and name:
+        if (
+            button.get_attribute("role") != "tab"
+            and name
+            and (button.get_attribute("type") == "button" or (modal_active and safe_dismissal_button(button)))
+        ):
             locator = scope.get_by_role("button", name=name, exact=True)
             if locator.count() == 1:
                 actions.append((f"button-name:{name}", name))
@@ -238,16 +355,26 @@ def discover_buttons(page, allowed_link_prefixes):
     for index in range(links.count()):
         link = links.nth(index)
 
-        if not link.is_visible():
+        if not link.is_visible() or not unobstructed(link):
             continue
 
         name = action_text(link)
-        destination = safe_link_destination(page, link, allowed_link_prefixes)
+        destination = safe_link_destination(page, link, allowed_link_prefixes, authorized_origin)
 
         if name and destination:
             locator = scope.get_by_role("link", name=name, exact=True)
-            if locator.count() == 1:
+            if menu_name:
+                locator = scope.get_by_role("menuitem", name=name, exact=True)
+                if locator.count() == 1:
+                    actions.append((menu_link_action(menu_name, name, destination), name))
+            elif locator.count() == 1:
                 actions.append((link_action(name, destination), name))
+
+    if menu_name:
+        action_ids = [action_id for action_id, _ in actions]
+        unique_ids = [action_id for action_id in action_ids if action_ids.count(action_id) == 1]
+        action_texts = {action_id: text for action_id, text in actions if action_id in unique_ids}
+        return unique_ids, action_texts
 
     tabs = scope.get_by_role("tab")
 
@@ -257,6 +384,7 @@ def discover_buttons(page, allowed_link_prefixes):
 
         if (
             tab.is_visible()
+            and unobstructed(tab)
             and tab.get_attribute("aria-disabled") != "true"
             and tab.get_attribute("aria-selected") != "true"
             and tab.evaluate("element => Boolean(element.closest('[role=tablist]'))")
@@ -273,7 +401,7 @@ def discover_buttons(page, allowed_link_prefixes):
         section = details.nth(index)
         summary = section.locator(":scope > summary")
 
-        if summary.count() != 1 or not section.is_visible() or not summary.is_visible() or not safe_summary(summary):
+        if summary.count() != 1 or not section.is_visible() or not summary.is_visible() or not unobstructed(summary) or not safe_summary(summary):
             continue
 
         name = action_text(summary)
@@ -288,14 +416,50 @@ def discover_buttons(page, allowed_link_prefixes):
     return unique_ids, action_texts
 
 
-def action_locator(page, action, allowed_link_prefixes):
-    scope, modal_active = interaction_scope(page)
+def action_locator(page, action, allowed_link_prefixes, authorized_origin):
+    scope, modal_active, menu_name = interaction_scope(page)
     if scope is None:
         raise RuntimeError("Active modal cannot be identified safely")
 
+    if menu_name and action.startswith("menu-button:"):
+        try:
+            target = json.loads(action.removeprefix("menu-button:"))
+        except json.JSONDecodeError as error:
+            raise RuntimeError("Invalid menu action identifier") from error
+        if not isinstance(target, dict) or target.get("menu") != menu_name or not isinstance(target.get("name"), str):
+            raise RuntimeError("Invalid menu action identifier")
+        button = scope.get_by_role("menuitem", name=target.get("name"), exact=True)
+        if (
+            button.count() == 1
+            and button.is_visible()
+            and button.is_enabled()
+            and unobstructed(button)
+            and safe_menu_button(button)
+        ):
+            return button
+
+    if menu_name and action.startswith("menu-link:"):
+        try:
+            target = json.loads(action.removeprefix("menu-link:"))
+        except json.JSONDecodeError as error:
+            raise RuntimeError("Invalid menu action identifier") from error
+        if not isinstance(target, dict) or target.get("menu") != menu_name or not isinstance(target.get("name"), str) or not isinstance(target.get("url"), str):
+            raise RuntimeError("Invalid menu action identifier")
+        link = scope.get_by_role("menuitem", name=target.get("name"), exact=True)
+        if (
+            link.count() == 1
+            and link.is_visible()
+            and unobstructed(link)
+            and safe_link_destination(page, link, allowed_link_prefixes, authorized_origin) == target["url"]
+        ):
+            return link
+
+    if menu_name:
+        raise RuntimeError(f"Menu action cannot be replayed safely: {action}")
+
     id_button = scope.locator(button_selector(action))
 
-    if id_button.count() == 1 and id_button.is_enabled() and safe_id_button(id_button) and safe_modal_button(id_button, modal_active):
+    if id_button.count() == 1 and id_button.is_enabled() and unobstructed(id_button) and safe_id_button(id_button) and safe_modal_button(id_button, modal_active):
         return id_button
 
     if action.startswith("button-name:"):
@@ -306,8 +470,9 @@ def action_locator(page, action, allowed_link_prefixes):
             button.count() == 1
             and button.is_visible()
             and button.is_enabled()
+            and unobstructed(button)
             and button.get_attribute("id") is None
-            and button.get_attribute("type") == "button"
+            and (button.get_attribute("type") == "button" or (modal_active and safe_dismissal_button(button)))
             and safe_modal_button(button, modal_active)
         ):
             return button
@@ -323,7 +488,7 @@ def action_locator(page, action, allowed_link_prefixes):
 
         link = scope.get_by_role("link", name=target["name"], exact=True)
 
-        if link.count() == 1 and link.is_visible() and safe_link_destination(page, link, allowed_link_prefixes) == target["url"]:
+        if link.count() == 1 and link.is_visible() and unobstructed(link) and safe_link_destination(page, link, allowed_link_prefixes, authorized_origin) == target["url"]:
             return link
 
     if action.startswith("tab:"):
@@ -333,6 +498,7 @@ def action_locator(page, action, allowed_link_prefixes):
         if (
             tab.count() == 1
             and tab.is_visible()
+            and unobstructed(tab)
             and tab.get_attribute("aria-disabled") != "true"
             and tab.get_attribute("aria-selected") != "true"
             and tab.evaluate("element => Boolean(element.closest('[role=tablist]'))")
@@ -346,6 +512,7 @@ def action_locator(page, action, allowed_link_prefixes):
         if (
             summary
             and summary.is_visible()
+            and unobstructed(summary)
             and safe_summary(summary)
             and summary.evaluate("element => element.parentElement?.tagName === 'DETAILS' && !element.parentElement.open")
         ):
@@ -380,23 +547,86 @@ def state_markers(page):
 
     markers = {"active_tabs": sorted(active_tabs), "open_details": sorted(open_details)}
     dialogs = active_dialogs(page)
+    menus = active_menus(page)
     if dialogs:
         markers["visible_dialogs"] = sorted(name for _, name in dialogs)
+    if menus:
+        markers["active_menus"] = sorted(name for _, _, name in menus)
+    elif not dialogs and blocking_overlay_present(page):
+        markers["blocking_overlay"] = "unknown"
+    nonmodal_dialogs = nonmodal_dialog_names(page)
+    if nonmodal_dialogs:
+        markers["visible_nonmodal_dialogs"] = nonmodal_dialogs
     return markers
 
 
-def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefixes):
+def overlay_diagnostic(page):
+    dialogs = active_dialogs(page)
+    menus = active_menus(page)
+    blocking_overlay = blocking_overlay_present(page)
+    return {
+        "blocking_overlay": blocking_overlay,
+        "supported_dialogs": sorted(name for _, name in dialogs),
+        "active_menus": sorted(name for _, _, name in menus),
+        "visible_nonmodal_dialogs": nonmodal_dialog_names(page),
+        "obstructed": blocking_overlay and not dialogs and not menus
+    }
+
+
+def readiness_error(error):
+    return "navigation_milestone_timeout" if "Timeout" in str(error) else "navigation_request_failure"
+
+
+def document_ready(page, navigation_wait, render_milliseconds):
+    started_at = time.perf_counter()
+    page.locator("html").wait_for(state="attached", timeout=DOM_READY_TIMEOUT_MILLISECONDS)
+    page.locator("body").wait_for(state="attached", timeout=DOM_READY_TIMEOUT_MILLISECONDS)
+    page.wait_for_timeout(render_milliseconds)
+    return {
+        "navigation_wait": navigation_wait,
+        "readiness_duration_seconds": time.perf_counter() - started_at,
+        "document_ready": True,
+        "snapshot_collected": False,
+        "supported_actions_found": False,
+        "failure_reason": None
+    }
+
+
+def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefixes, authorized_origin, navigation_wait):
     context = None
     transitions_executed = 0
     blocked_requests = []
+    readiness = {
+        "navigation_wait": navigation_wait,
+        "navigation_duration_seconds": None,
+        "readiness_duration_seconds": None,
+        "document_ready": False,
+        "snapshot_collected": False,
+        "supported_actions_found": False,
+        "failure_reason": None
+    }
 
     try:
         context = browser.new_context(service_workers="block")
         context.add_init_script(monitor_script)
-        install_network_restriction(context, blocked_requests)
+        install_network_restriction(context, blocked_requests, authorized_origin)
         page = context.new_page()
-        page.goto(url, wait_until="networkidle")
-        page.wait_for_timeout(OBSERVATION_MILLISECONDS)
+        navigation_started_at = time.perf_counter()
+        try:
+            page.goto(url, wait_until=navigation_wait, timeout=NAVIGATION_TIMEOUT_MILLISECONDS)
+        except Exception as error:
+            readiness["navigation_duration_seconds"] = time.perf_counter() - navigation_started_at
+            readiness["failure_reason"] = readiness_error(error)
+            raise
+        readiness["navigation_duration_seconds"] = time.perf_counter() - navigation_started_at
+        try:
+            readiness.update(document_ready(page, navigation_wait, PAGE_RENDER_MILLISECONDS))
+            readiness["navigation_duration_seconds"] = readiness["navigation_duration_seconds"]
+        except Exception as error:
+            readiness["failure_reason"] = "document_readiness_failure"
+            raise
+        if not permitted_request(page.url, authorized_origin):
+            raise ValueError(f"Navigation outside the configured origin: {page.url}")
         replay_events = page.evaluate("window.__pcrawlerEvents.slice()")
         document_id = page.evaluate("window.__pcrawlerDocumentId")
 
@@ -421,14 +651,25 @@ def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefix
             source_document_id = document_id
             if headed:
                 print(f"Executing action: {button_id}")
-            action_locator(page, button_id, allowed_link_prefixes).click()
-            page.wait_for_load_state("networkidle")
+            try:
+                action_locator(page, button_id, allowed_link_prefixes, authorized_origin).click()
+            except Exception:
+                readiness["failure_reason"] = "interaction_replay_failure"
+                raise
+            try:
+                page.wait_for_load_state(navigation_wait, timeout=NAVIGATION_TIMEOUT_MILLISECONDS)
+                action_readiness = document_ready(page, navigation_wait, 0)
+                readiness["readiness_duration_seconds"] = action_readiness["readiness_duration_seconds"]
+                readiness["document_ready"] = True
+            except Exception as error:
+                readiness["failure_reason"] = readiness_error(error) if "Timeout" in str(error) else "document_readiness_failure"
+                raise
             transitions_executed += 1
             page.wait_for_timeout(OBSERVATION_MILLISECONDS)
             current_url = normalized_url(page.url)
 
-            if not local_url(page.url):
-                raise ValueError(f"Navigation outside the local origin: {page.url}")
+            if not permitted_request(page.url, authorized_origin):
+                raise ValueError(f"Navigation outside the configured origin: {page.url}")
 
             replay_events = page.evaluate("window.__pcrawlerEvents.slice()")
             document_id = page.evaluate("window.__pcrawlerDocumentId")
@@ -467,11 +708,15 @@ def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefix
 
             interaction_trace.append(trace_entry)
 
-        heading = page.locator("h1:visible").first.text_content()
-        buttons, button_texts = discover_buttons(page, allowed_link_prefixes)
+        headings = page.locator("h1:visible")
+        heading = headings.first.text_content() if headings.count() else ""
+        buttons, button_texts = discover_buttons(page, allowed_link_prefixes, authorized_origin)
+        readiness["snapshot_collected"] = True
+        readiness["supported_actions_found"] = bool(buttons)
         state_identity = {"url": current_url, "heading": heading, "buttons": buttons}
         markers = state_markers(page)
-        if markers["active_tabs"] or markers["open_details"] or markers.get("visible_dialogs"):
+        overlay = overlay_diagnostic(page)
+        if markers["active_tabs"] or markers["open_details"] or markers.get("visible_dialogs") or markers.get("active_menus") or markers.get("visible_nonmodal_dialogs") or markers.get("blocking_overlay"):
             state_identity["dynamic_markers"] = markers
         state_id = json.dumps(state_identity, sort_keys=True)
         return {
@@ -481,6 +726,7 @@ def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefix
             "buttons": buttons,
             "button_texts": button_texts,
             "dynamic_markers": markers,
+            "overlay": overlay,
             "path": path,
             "events": interaction_trace[-1]["events"],
             "interaction_trace": interaction_trace,
@@ -488,12 +734,14 @@ def explore_path(browser, monitor_script, url, path, headed, allowed_link_prefix
             "attribution_complete": attribution_complete,
             "document_id": document_id,
             "navigation_observations": navigation_observations,
-            "blocked_requests": blocked_requests
-        }, None, transitions_executed, blocked_requests
+            "blocked_requests": blocked_requests,
+            "readiness": readiness
+        }, None, transitions_executed, blocked_requests, readiness
     except Exception as error:
-        return None, str(error), transitions_executed, blocked_requests
+        return None, str(error), transitions_executed, blocked_requests, readiness
     finally:
         if context:
+            context.unroute_all(behavior="ignoreErrors")
             context.close()
 
 
@@ -545,31 +793,78 @@ def parse_arguments():
     parser.add_argument("--output", default=DEFAULT_OUTPUT)
     parser.add_argument("--max-depth", type=int, default=2)
     parser.add_argument("--max-states", type=int, default=10)
-    parser.add_argument("--strategy", choices=["bfs", "random", "novelty", "fp_guided", "agent"], default="bfs")
+    parser.add_argument("--strategy", choices=["bfs", "random", "novelty", "fp_guided", "agent", "evidence_feedback"], default="bfs")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-expansions", type=int)
     parser.add_argument("--headed", action="store_true")
     parser.add_argument("--slow-mo", type=int, default=0)
     parser.add_argument("--allow-link-prefix", action="append", default=[])
+    parser.add_argument("--authorized-origin")
+    parser.add_argument("--confirm-authorization", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--navigation-wait", choices=["domcontentloaded", "load", "networkidle"], default="domcontentloaded")
+    parser.add_argument("--evidence-feedback")
     return parser.parse_args()
 
 
 def validate_arguments(args):
-    parsed_url = urlparse(args.url)
-
-    if parsed_url.scheme != "http" or parsed_url.hostname != "127.0.0.1" or parsed_url.port != 8000:
-        raise SystemExit("Crawler URLs must use http://127.0.0.1:8000")
     if args.max_depth < 0 or args.max_states < 1 or args.slow_mo < 0 or (args.max_expansions is not None and args.max_expansions < 1):
         raise SystemExit("Crawler limits must be positive")
     try:
         args.allow_link_prefix = [normalize_link_prefix(prefix) for prefix in args.allow_link_prefix]
     except ValueError as error:
         raise SystemExit(str(error)) from error
+    try:
+        args.authorized_origin = configured_origin(args.url, args.authorized_origin, args.confirm_authorization)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    if args.strategy == "evidence_feedback" and not args.evidence_feedback:
+        raise SystemExit("evidence_feedback strategy requires --evidence-feedback")
+
+
+def read_evidence_feedback(path, max_depth):
+    try:
+        feedback = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise SystemExit(f"Unable to read evidence feedback: {error}") from error
+    if not isinstance(feedback, dict) or feedback.get("feedback_schema_version") != "1.0":
+        raise SystemExit("Evidence feedback must use schema 1.0")
+    prior = set()
+    for action_path in feedback.get("previously_explored_paths", []):
+        if not isinstance(action_path, list) or len(action_path) > max_depth or not all(isinstance(action, str) and len(action) <= 240 for action in action_path):
+            raise SystemExit("Evidence feedback contains an invalid prior path")
+        prior.add(tuple(action_path))
+    associations = []
+    for item in feedback.get("validated_associations", []):
+        if not isinstance(item, dict) or item.get("validation_status") != "completed" or item.get("assessment") != "reproducible_action_associated":
+            continue
+        action_path = item.get("interaction_path")
+        if not isinstance(action_path, list) or not action_path or len(action_path) > max_depth or not all(isinstance(action, str) and len(action) <= 240 for action in action_path):
+            continue
+        if any(action.startswith(("link:", "menu-link:")) or "http://" in action or "https://" in action for action in action_path):
+            continue
+        finding_id = item.get("finding_id")
+        if not isinstance(finding_id, str) or len(finding_id) > 100:
+            continue
+        associations.append({"finding_id": finding_id, "interaction_path": tuple(action_path)})
+    if not isinstance(feedback.get("previously_explored_paths", []), list) or not isinstance(feedback.get("validated_associations", []), list):
+        raise SystemExit("Evidence feedback paths and associations must be lists")
+    return prior, associations
 
 
 def main():
     args = parse_arguments()
     validate_arguments(args)
+    if args.dry_run:
+        print("pCrawler scope preflight")
+        print(f"Authorized origin: {args.authorized_origin}")
+        print("Permitted request methods: GET, HEAD")
+        print(f"Permitted link prefixes: {args.allow_link_prefix}")
+        print(f"Navigation readiness milestone: {args.navigation_wait}")
+        print("Third-party resources and redirects outside the configured origin will be blocked.")
+        print("Service workers are blocked. Browser routing is not an operating-system network sandbox.")
+        return
+    evidence_feedback_paths, validated_feedback = read_evidence_feedback(args.evidence_feedback, args.max_depth) if args.strategy == "evidence_feedback" else (set(), [])
     agent_configuration = load_configuration() if args.strategy == "agent" else None
     monitor_script = (ROOT / "instrumentation" / "monitor.js").read_text(encoding="utf-8")
     output_path = Path(args.output)
@@ -593,6 +888,7 @@ def main():
     unique_api_observations = []
     raw_replay_observations = []
     navigation_observations = []
+    readiness_diagnostics = []
     blocked_requests = []
     errors = []
     exploration_order = []
@@ -600,6 +896,7 @@ def main():
     fp_guided_decisions = []
     agent_decisions = []
     agent_errors = []
+    evidence_feedback_decisions = []
     seen_button_ids = set()
     parent_feedback = {}
     states_expanded = 0
@@ -673,6 +970,25 @@ def main():
                             for candidate, (candidate_score, candidate_components) in zip(frontier_entries, scored_entries)
                         ]
                     })
+                elif args.strategy == "evidence_feedback":
+                    frontier_entries = list(frontier)
+                    ranked = []
+                    for index, candidate in enumerate(frontier_entries):
+                        candidate_path = tuple(candidate["path"])
+                        matched = [item for item in validated_feedback if len(candidate_path) == len(item["interaction_path"]) and candidate_path[:-1] == item["interaction_path"][:-1] and candidate_path[-1] != item["interaction_path"][-1] and candidate_path not in evidence_feedback_paths]
+                        ranked.append((1 if matched else 0, index, matched))
+                    best_score = max(item[0] for item in ranked)
+                    chosen = next(item for item in ranked if item[0] == best_score)
+                    selected_index = chosen[1]
+                    entry = frontier.pop(selected_index)
+                    evidence_feedback_decisions.append({
+                        "selection": expansions_attempted + 1,
+                        "path": entry["path"],
+                        "priority_score": best_score,
+                        "feedback_finding_ids": sorted({item["finding_id"] for item in chosen[2]}),
+                        "previously_available_evidence": "completed reproducible action association" if chosen[2] else "no eligible prior validation signal",
+                        "candidate_priorities": [{"path": candidate["path"], "priority_score": score} for score, index, _ in ranked for candidate in [frontier_entries[index]]]
+                    })
                 else:
                     if len(agent_decisions) >= 100:
                         error = "Agent call limit reached"
@@ -725,9 +1041,10 @@ def main():
                 exploration_order.append(path)
                 expansions_attempted += 1
 
-                state, error, executed_transitions, path_blocked_requests = explore_path(browser, monitor_script, args.url, path, args.headed, args.allow_link_prefix)
+                state, error, executed_transitions, path_blocked_requests, readiness = explore_path(browser, monitor_script, args.url, path, args.headed, args.allow_link_prefix, args.authorized_origin, args.navigation_wait)
                 transitions_attempted += executed_transitions
                 blocked_requests.extend({"interaction_path": path, **request} for request in path_blocked_requests)
+                readiness_diagnostics.append({"path": path, **readiness})
 
                 if error:
                     errors.append({
@@ -824,6 +1141,7 @@ def main():
         "strategy": args.strategy,
         "seed": args.seed,
         "allowed_link_prefixes": args.allow_link_prefix,
+        "navigation_wait": args.navigation_wait,
         "limits": {
             "max_depth": args.max_depth,
             "max_states": args.max_states,
@@ -834,6 +1152,7 @@ def main():
         "exploration_order": exploration_order,
         "novelty_decisions": novelty_decisions,
         "fp_guided_decisions": fp_guided_decisions,
+        "evidence_feedback_decisions": evidence_feedback_decisions,
         "agent_decisions": agent_decisions,
         "agent_errors": agent_errors,
         "agent_summary": {
@@ -845,9 +1164,10 @@ def main():
         "unique_api_observations": unique_api_observations,
         "raw_replay_observations": raw_replay_observations,
         "navigation_observations": navigation_observations,
+        "readiness_diagnostics": readiness_diagnostics,
         "blocked_requests": blocked_requests,
         "network_configuration": {
-            "permitted_origin": "http://127.0.0.1:8000",
+            "permitted_origin": args.authorized_origin,
             "allowed_methods": ["GET", "HEAD"],
             "service_workers": "block"
         },
@@ -883,6 +1203,8 @@ def main():
         print("pCrawler - Novelty-Guided Exploration")
     elif args.strategy == "fp_guided":
         print("pCrawler - Fingerprinting-Signal-Guided Exploration")
+    elif args.strategy == "evidence_feedback":
+        print("pCrawler - Prior-Evidence Feedback Exploration")
     else:
         print("pCrawler - LLM Exploration Agent")
 

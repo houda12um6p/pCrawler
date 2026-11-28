@@ -1,146 +1,70 @@
 # pCrawler
 
-**What if a website only starts collecting browser information after you click something?**
+pCrawler is an interaction-aware browser API observation and validation research system. It explores controlled web interfaces, records selected Canvas and WebGL API observations with interaction context, builds traceable evidence, and can replay eligible paths using a deterministic control protocol.
 
-That is the question behind **pCrawler**, a student cybersecurity research project I'm building to explore interactive websites and study browser fingerprinting-related behavior.
+An API call is not proof of fingerprinting, tracking, or malicious intent. The system reports observations and reproducibility separately from behavior-purpose hypotheses.
 
-Most basic crawlers visit a page, collect what is visible, and move on. But websites are not static. A button can open a new view, a menu can reveal another feature, and some browser API calls may only happen after a sequence of interactions.
+## Research workflow
 
-pCrawler tries to follow those paths, record what happens, and check whether an observation can be reproduced.
+1. **Exploration:** Playwright explores safe UI actions using BFS, Random, Novelty, FP-Guided, optional local Qwen selection, or experimental evidence feedback.
+2. **Evidence construction:** crawler observations become stable, privacy-conscious research findings.
+3. **Behavior Analysis:** a deterministic abstaining baseline is the default; optional local Qwen annotations pass existing contract and sufficiency guards.
+4. **Validation planning:** the deterministic planner is the default. Optional Qwen proposals cannot create browser commands or change authorization.
+5. **Controlled validation:** only when explicitly enabled, the existing validator compares full-path, prefix-only, and no-action trials in isolated contexts.
+6. **Reporting:** JSON evidence remains the machine-readable record; a local generator can produce a self-contained offline HTML report.
 
-> **Important:** Seeing a Canvas or WebGL API call does **not** mean a website is fingerprinting or tracking someone. These APIs also have normal uses. pCrawler records technical observations, not automatic accusations.
+The agents have separate roles: Exploration chooses among discovered actions, Behavior Analysis annotates evidence conservatively, and Validation Planning requests an existing bounded protocol. Deterministic validation—not a model—executes browser replays.
 
-## A small example
+## Safety and scope
 
-Imagine this path through a website:
+The integrated pipeline defaults to a loopback fixture, BFS, deterministic analysis and planning, no Qwen calls, and no validation execution. The orchestrator accepts only loopback HTTP targets. The validator requires explicit authorization and enforces its exact-origin and GET/HEAD request restrictions, safe action resolution, popup blocking, and service-worker blocking. Browser routing is not an operating-system network sandbox; it does not prove containment of every browser-internal or system-level network channel.
 
-```text
-Home
-  └── Studio
-       └── Editor
-            └── Export
-```
+Use controlled fixtures for experiments. Do not infer that missing observations mean a site is benign or has no fingerprinting behavior. Do not treat validation of an action association as evidence of purpose.
 
-Nothing interesting may happen on the homepage. But opening **Studio** could trigger a Canvas operation, while **Export** could call a WebGL method.
+## Installation and quick start
 
-pCrawler keeps the interaction path and the API observations together so they can be studied later. It can also replay paths in fresh browser contexts to test whether an event is associated with a particular action.
-
-## What works so far
-
-- **Interactive crawling:** explores supported buttons and website states with Playwright, including multi-step paths.
-- **Browser monitoring:** records selected Canvas and WebGL API calls.
-- **Action-level evidence:** separates observations seen after an interaction from earlier events, within the current measurement limits.
-- **Replay validation:** compares full paths, shorter control paths, and no-action controls.
-- **Multiple exploration strategies:** BFS, Random, Novelty, FP-Guided, and an LLM Exploration Agent.
-- **Controlled experiments:** local Flask websites with known behaviors, including a 17-state feedback benchmark.
-- **JSON evidence:** saves discovered states, selected paths, API observations, and agent decisions.
-
-The crawler also handles some full-document navigation and reload cases. Attribution across document changes is still conservative, and some results are explicitly marked inconclusive.
-
-## The AI part
-
-pCrawler now includes its first AI agent: the **Exploration Agent**.
-
-Instead of giving the model complete control of the browser, pCrawler discovers the available actions and sends the model a small, structured list of candidates. The model chooses one candidate, and the crawler checks that choice before executing it.
-
-The model sees information such as action labels, paths, depth, and previously observed API methods. It does **not** need full HTML, cookies, credentials, or raw browser data to make this decision.
-
-The current integration works with an OpenAI-compatible Chat Completions API. For local experiments, I use **Ollama with Qwen2.5 3B**.
-
-### First real-model result
-
-On the local feedback benchmark, one completed Qwen2.5 3B run produced:
-
-| Metric | Result |
-| --- | ---: |
-| LLM decisions | 8 successful, 0 failed |
-| Website states discovered | 7 |
-| Newly attributed API observations | 2 |
-| Total model-request latency | 43.32 seconds |
-| Stop reason | Exploration budget reached |
-
-The observed operations were Canvas `toDataURL` after opening Studio and WebGL `getParameter` along a Studio → Editor → Export path.
-
-This is a **working integration result**, not proof that an LLM explores better than existing crawling strategies. That comparison is part of the research still to come.
-
-## Try the local benchmark
-
-These commands assume the project's Python environment and Playwright browser dependencies are already installed.
-
-**1. Start the local test website** in one terminal:
+See [the quick-start guide](docs/quickstart.md) for supported WSL Ubuntu setup and verified commands. The deterministic pipeline does not require Ollama.
 
 ```bash
-./.venv/bin/python fixtures/app.py
+./.venv/bin/python scripts/run_pcrawler_pipeline.py --help
+./.venv/bin/python scripts/run_pcrawler_pipeline.py
 ```
 
-**2. Run a regular crawl** in another terminal:
+The second command uses `http://127.0.0.1:8000/dynamic-panels`; start the local fixture first. It creates a unique run directory under `data/raw/` and does not execute validation unless `--execute-validation` is supplied.
+
+## Evidence and reports
+
+- Unified evidence schema: [research evidence schema](docs/research_evidence_schema.md)
+- Architecture: [multi-agent architecture](docs/multi_agent_architecture.md)
+- Evaluation protocol and results: [protocol](docs/research_evaluation_protocol.md), [scientific report](docs/scientific_evaluation_report.md)
+- Security posture: [security review](docs/security_review.md)
+- Reproduction steps: [reproducibility guide](docs/reproducibility.md)
+- Pipeline outputs: `data/raw/<run-id>/`
+- Evaluation outputs: `data/raw/research_evaluation/`
+
+Generate an offline report from a completed pipeline report:
 
 ```bash
-./.venv/bin/python scripts/crawl_journey.py \
-  --url http://127.0.0.1:8000/feedback-benchmark \
-  --strategy bfs \
-  --max-depth 3 \
-  --max-states 30 \
-  --max-expansions 8 \
-  --output data/raw/bfs_feedback.json
+./.venv/bin/python scripts/generate_research_report.py \
+  --input data/raw/<run-id>/pipeline_report.json \
+  --output data/reports/<run-id>.html
 ```
 
-**3. Run the AI strategy** (optional):
+Generated reports are self-contained and do not load external assets.
 
-Start a local Ollama server and make sure the model is available:
+## Scientific results and limits
 
-```bash
-ollama pull qwen2.5:3b
-```
+The Phase 29 benchmark included ten controlled fixture routes: three development and seven held-out. In a one-run-per-route held-out comparison, BFS found 10/14 specified targets, Random 11/14, Novelty 10/14, and FP-Guided 10/14. Qwen and BFS each found 1/5 targets in one matched-budget comparison, while Qwen took 49.64 seconds versus 7.02 seconds. Feedback reordered candidates without improving yield in its tested scenario. Behavior Analysis and Validation Planning accepted no Qwen decisions in the controlled orchestrator ablation. These small constructed results establish no general superiority or real-world detection accuracy.
 
-Then configure the agent in the same terminal where you will run pCrawler:
+Reproduce the documented benchmark with [the evaluation protocol](docs/research_evaluation_protocol.md). Ground truth is fixture-defined; it is not independent expert labeling and does not establish real-site purpose.
 
-```bash
-export PCRAWLER_LLM_BASE_URL=http://127.0.0.1:11434/v1
-export PCRAWLER_LLM_MODEL=qwen2.5:3b
-```
+## Project contents
 
-```bash
-./.venv/bin/python scripts/crawl_journey.py \
-  --url http://127.0.0.1:8000/feedback-benchmark \
-  --strategy agent \
-  --max-depth 3 \
-  --max-states 30 \
-  --max-expansions 8 \
-  --output data/raw/agent_feedback.json
-```
+- `agents/` — exploration, analysis, validation planning, and orchestration.
+- `instrumentation/` — selected Canvas and WebGL call monitoring.
+- `fixtures/` — local controlled Flask pages and test behaviors.
+- `scripts/` — crawling, evidence, validation, evaluation, report, and check tools.
+- `docs/` — architecture, research methods, reports, security, and reproduction.
+- `data/benchmarks/` — controlled benchmark manifests and separate evaluation labels.
 
-The agent does not silently switch to a heuristic if the LLM is missing or returns an invalid selection.
-
-**Only crawl websites you own or are authorized to test.** The current experiments are designed around local fixtures. Real-site support and its safety controls are still being developed.
-
-## Project structure
-
-```text
-pCrawler/
-├── agents/             # LLM Exploration Agent
-├── instrumentation/    # Browser API monitoring
-├── fixtures/           # Local Flask sites and benchmark ground truth
-├── scripts/            # Crawling, comparisons, validation, checks
-└── data/raw/           # Local experiment output (not for GitHub)
-```
-
-A few useful files:
-
-- `scripts/crawl_journey.py`    main crawler and exploration strategies
-- `agents/exploration_agent.py`    LLM-based frontier selection
-- `instrumentation/monitor.js`    Canvas and WebGL observations
-- `scripts/validate_trigger.py`    controlled replay validation
-- `scripts/check_exploration_agent.py`    agent integration tests
-
-The long-term goal is a research tool with three cooperating agents: **Exploration, Behavior Analysis, and Validation**. Only the Exploration Agent is implemented today.
-
-## A note on research and privacy
-
-This project is for defensive security research. Its focus is **observable browser behavior and reproducible evidence**, not identifying users or collecting their personal data.
-
-Raw crawl reports, browser sessions, credentials, and API keys should stay out of the public repository. Findings should be described carefully: an observed API call, an action-associated event, and an actual fingerprinting conclusion are three different things.
-
----
-
-*Work in progress. Built as a student Information Security research project, one experiment at a time.*
+Raw evidence under `data/raw/` and browser session data are ignored by Git by default. Reviewed Phase 30 HTML examples are retained under `data/reports/phase30_20261128/`. Review every report before sharing; derived report sanitization does not make every raw artifact suitable for public release.

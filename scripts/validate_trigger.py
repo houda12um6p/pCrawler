@@ -1,31 +1,16 @@
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import urlparse
+import sys
 
 from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-import sys
-
 sys.path.insert(0, str(ROOT))
 
-from network_safety import install_network_restriction
-OBSERVATION_MILLISECONDS = 200
-
-
-def button_selector(button_id):
-    return f"button[id={json.dumps(button_id)}]:visible"
-
-
-def local_url(url):
-    parsed_url = urlparse(url)
-    return (
-        parsed_url.scheme == "http"
-        and parsed_url.hostname == "127.0.0.1"
-        and parsed_url.port == 8000
-    )
+from network_safety import configured_origin, install_network_restriction, parsed_origin, permitted_request
+from scripts.crawl_journey import NAVIGATION_TIMEOUT_MILLISECONDS, OBSERVATION_MILLISECONDS, PAGE_RENDER_MILLISECONDS, action_locator, document_ready, normalize_link_prefix
 
 
 def parse_arguments():
@@ -35,16 +20,34 @@ def parse_arguments():
     parser.add_argument("--api", required=True)
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--authorized-origin")
+    parser.add_argument("--confirm-authorization", action="store_true")
+    parser.add_argument("--allow-link-prefix", action="append", default=[])
+    parser.add_argument("--navigation-wait", choices=["domcontentloaded", "load", "networkidle"], default="domcontentloaded")
     return parser.parse_args()
 
 
 def validate_arguments(args):
-    parsed_url = urlparse(args.url)
-
-    if parsed_url.scheme != "http" or parsed_url.hostname != "127.0.0.1" or parsed_url.port != 8000:
-        raise SystemExit("Validator URLs must use http://127.0.0.1:8000")
     if args.runs < 1:
         raise SystemExit("Runs must be positive")
+
+    target_origin = parsed_origin(args.url)
+    authorized_origin = parsed_origin(args.authorized_origin, origin_only=True) if args.authorized_origin else None
+    if target_origin is None:
+        raise SystemExit("Validator target URL must use a complete HTTP or HTTPS origin without credentials")
+    if target_origin[0] != "http" or target_origin[1] != "127.0.0.1":
+        raise SystemExit("Validator supports only http://127.0.0.1 loopback origins")
+    if args.authorized_origin and (authorized_origin is None or authorized_origin[0] != "http" or authorized_origin[1] != "127.0.0.1"):
+        raise SystemExit("Validator supports only http://127.0.0.1 loopback origins")
+
+    try:
+        args.authorized_origin = configured_origin(args.url, args.authorized_origin, args.confirm_authorization)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+
+    authorized_origin = parsed_origin(args.authorized_origin, origin_only=True)
+    if target_origin is None or authorized_origin is None or target_origin != authorized_origin:
+        raise SystemExit("Validator target URL and authorized origin must exactly match")
 
     try:
         path = json.loads(args.path)
@@ -54,6 +57,11 @@ def validate_arguments(args):
     if not isinstance(path, list) or not path or not all(isinstance(item, str) and item for item in path):
         raise SystemExit("Path must be a nonempty JSON array of button IDs")
 
+    try:
+        args.allow_link_prefix = [normalize_link_prefix(prefix) for prefix in args.allow_link_prefix]
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+
     return path
 
 
@@ -61,38 +69,49 @@ def matching_events(events, api_name):
     return [event for event in events if event["api"] == api_name]
 
 
-def new_context(browser, monitor_script):
+def replay_failure_reason(error, stage):
+    if stage == "navigation":
+        return "navigation_failure"
+    return "action_replay_failure"
+
+
+def new_context(browser, monitor_script, authorized_origin):
     context = browser.new_context(service_workers="block")
     context.add_init_script(monitor_script)
     blocked_requests = []
-    install_network_restriction(context, blocked_requests)
+    install_network_restriction(context, blocked_requests, authorized_origin)
     return context, blocked_requests
 
 
-def open_page(context, url):
+def open_page(context, url, authorized_origin, navigation_wait):
     page = context.new_page()
-    page.goto(url, wait_until="networkidle")
+    page.goto(url, wait_until=navigation_wait, timeout=NAVIGATION_TIMEOUT_MILLISECONDS)
+    document_ready(page, navigation_wait, PAGE_RENDER_MILLISECONDS)
     page.wait_for_timeout(OBSERVATION_MILLISECONDS)
-    return page, page.evaluate("window.__pcrawlerEvents.slice()"), page.evaluate("window.__pcrawlerDocumentId")
+    if not permitted_request(page.url, authorized_origin):
+        raise ValueError(f"Navigation outside the authorized origin: {page.url}")
+    document_id = page.evaluate("window.__pcrawlerDocumentId")
+    if not document_id:
+        raise RuntimeError("Instrumentation document identifier is unavailable")
+    return page, page.evaluate("window.__pcrawlerEvents.slice()"), document_id
 
 
-def replay_actions(page, path, events, document_id):
+def replay_actions(page, path, events, document_id, allowed_link_prefixes, authorized_origin, navigation_wait):
     trace = []
-    attribution_complete = True
-    incomplete_reason = None
 
     for index, button_id in enumerate(path, start=1):
         event_boundary = len(events)
         previous_url = page.url
         previous_document_id = document_id
-        page.locator(button_selector(button_id)).click()
-        page.wait_for_load_state("networkidle")
+        action_locator(page, button_id, allowed_link_prefixes, authorized_origin).click()
+        page.wait_for_load_state(navigation_wait, timeout=NAVIGATION_TIMEOUT_MILLISECONDS)
+        document_ready(page, navigation_wait, 0)
         page.wait_for_timeout(OBSERVATION_MILLISECONDS)
         events = page.evaluate("window.__pcrawlerEvents.slice()")
         document_id = page.evaluate("window.__pcrawlerDocumentId")
 
-        if not local_url(page.url):
-            raise ValueError(f"Navigation outside the local origin: {page.url}")
+        if not permitted_request(page.url, authorized_origin):
+            raise ValueError(f"Navigation outside the authorized origin: {page.url}")
 
         document_changed = document_id != previous_document_id
         action_events = [] if document_changed else events[event_boundary:]
@@ -103,30 +122,33 @@ def replay_actions(page, path, events, document_id):
             "source_document_id": previous_document_id,
             "destination_document_id": document_id,
             "source_url": previous_url,
-            "destination_url": page.url
+            "destination_url": page.url,
+            "attribution_complete": not document_changed
         }
 
         if document_changed:
             trace_entry["navigation_load_events"] = events
-            attribution_complete = False
-            incomplete_reason = "document_navigation"
 
         trace.append(trace_entry)
 
-    return events, trace, attribution_complete, incomplete_reason, document_id
+    return events, trace, document_id
 
 
-def run_full_path(browser, monitor_script, url, path, api_name):
+def run_full_path(browser, monitor_script, url, path, api_name, allowed_link_prefixes, authorized_origin, navigation_wait):
     context = None
+    blocked_requests = []
+    stage = "navigation"
 
     try:
-        context, blocked_requests = new_context(browser, monitor_script)
-        page, initial_events, document_id = open_page(context, url)
-        raw_events, action_trace, complete, incomplete_reason, document_id = replay_actions(page, path, initial_events, document_id)
+        context, blocked_requests = new_context(browser, monitor_script, authorized_origin)
+        page, initial_events, document_id = open_page(context, url, authorized_origin, navigation_wait)
+        stage = "action_replay"
+        raw_events, action_trace, document_id = replay_actions(page, path, initial_events, document_id, allowed_link_prefixes, authorized_origin, navigation_wait)
         final_events = action_trace[-1]["events"]
+        final_navigation = action_trace[-1]["document_changed"]
         return {
-            "complete": complete,
-            "incomplete_reason": incomplete_reason,
+            "complete": not final_navigation,
+            "incomplete_reason": "document_navigation" if final_navigation else None,
             "initial_load_events": initial_events,
             "action_trace": action_trace,
             "final_action_events": final_events,
@@ -139,36 +161,40 @@ def run_full_path(browser, monitor_script, url, path, api_name):
     except Exception as error:
         return {
             "complete": False,
-            "incomplete_reason": "execution_error",
+            "incomplete_reason": replay_failure_reason(error, stage),
             "initial_load_events": [],
             "action_trace": [],
             "final_action_events": [],
             "final_target_events": [],
             "final_target_event_count": 0,
             "raw_replay_events": [],
-            "blocked_requests": [],
+            "blocked_requests": blocked_requests,
             "error": str(error)
         }
     finally:
         if context:
+            context.unroute_all(behavior="ignoreErrors")
             context.close()
 
 
-def run_prefix_control(browser, monitor_script, url, path, api_name):
+def run_prefix_control(browser, monitor_script, url, path, api_name, allowed_link_prefixes, authorized_origin, navigation_wait):
     context = None
     prefix = path[:-1]
+    blocked_requests = []
+    stage = "navigation"
 
     try:
-        context, blocked_requests = new_context(browser, monitor_script)
-        page, initial_events, document_id = open_page(context, url)
-        raw_events, action_trace, complete, incomplete_reason, document_id = replay_actions(page, prefix, initial_events, document_id)
+        context, blocked_requests = new_context(browser, monitor_script, authorized_origin)
+        page, initial_events, document_id = open_page(context, url, authorized_origin, navigation_wait)
+        stage = "action_replay"
+        raw_events, action_trace, document_id = replay_actions(page, prefix, initial_events, document_id, allowed_link_prefixes, authorized_origin, navigation_wait)
         control_boundary = len(raw_events)
         page.wait_for_timeout(OBSERVATION_MILLISECONDS)
         raw_events = page.evaluate("window.__pcrawlerEvents.slice()")
         control_events = raw_events[control_boundary:]
         return {
-            "complete": complete,
-            "incomplete_reason": incomplete_reason,
+            "complete": True,
+            "incomplete_reason": None,
             "initial_load_events": initial_events,
             "action_trace": action_trace,
             "control_interval_events": control_events,
@@ -181,27 +207,31 @@ def run_prefix_control(browser, monitor_script, url, path, api_name):
     except Exception as error:
         return {
             "complete": False,
-            "incomplete_reason": "execution_error",
+            "incomplete_reason": replay_failure_reason(error, stage),
             "initial_load_events": [],
             "action_trace": [],
             "control_interval_events": [],
             "control_target_events": [],
             "control_target_event_count": 0,
             "raw_replay_events": [],
-            "blocked_requests": [],
+            "blocked_requests": blocked_requests,
             "error": str(error)
         }
     finally:
         if context:
+            context.unroute_all(behavior="ignoreErrors")
             context.close()
 
 
-def run_no_action_control(browser, monitor_script, url, path, api_name):
+def run_no_action_control(browser, monitor_script, url, path, api_name, authorized_origin, navigation_wait):
     context = None
+    blocked_requests = []
+    stage = "navigation"
 
     try:
-        context, blocked_requests = new_context(browser, monitor_script)
-        page, initial_events, document_id = open_page(context, url)
+        context, blocked_requests = new_context(browser, monitor_script, authorized_origin)
+        page, initial_events, document_id = open_page(context, url, authorized_origin, navigation_wait)
+        stage = "observation"
         control_boundary = len(initial_events)
         observation_duration = OBSERVATION_MILLISECONDS * len(path)
         page.wait_for_timeout(observation_duration)
@@ -223,18 +253,19 @@ def run_no_action_control(browser, monitor_script, url, path, api_name):
     except Exception as error:
         return {
             "complete": False,
-            "incomplete_reason": "execution_error",
+            "incomplete_reason": "navigation_failure" if stage == "navigation" else "observation_failure",
             "initial_load_events": [],
             "control_interval_events": [],
             "target_events": [],
             "target_event_count": 0,
             "observation_duration_milliseconds": OBSERVATION_MILLISECONDS * len(path),
             "raw_replay_events": [],
-            "blocked_requests": [],
+            "blocked_requests": blocked_requests,
             "error": str(error)
         }
     finally:
         if context:
+            context.unroute_all(behavior="ignoreErrors")
             context.close()
 
 
@@ -264,9 +295,9 @@ def main():
         browser = playwright.chromium.launch(headless=True)
         try:
             for number in range(1, args.runs + 1):
-                full_path = run_full_path(browser, monitor_script, args.url, path, args.api)
-                prefix_control = run_prefix_control(browser, monitor_script, args.url, path, args.api)
-                no_action_control = run_no_action_control(browser, monitor_script, args.url, path, args.api)
+                full_path = run_full_path(browser, monitor_script, args.url, path, args.api, args.allow_link_prefix, args.authorized_origin, args.navigation_wait)
+                prefix_control = run_prefix_control(browser, monitor_script, args.url, path, args.api, args.allow_link_prefix, args.authorized_origin, args.navigation_wait)
+                no_action_control = run_no_action_control(browser, monitor_script, args.url, path, args.api, args.authorized_origin, args.navigation_wait)
                 trials.append({
                     "trial": number,
                     "full_path": full_path,
@@ -306,12 +337,16 @@ def main():
         "interaction_path": path,
         "target_api": args.api,
         "requested_runs": args.runs,
+        "allowed_link_prefixes": args.allow_link_prefix,
         "observation_interval_milliseconds": OBSERVATION_MILLISECONDS,
         "browser_configuration": {
             "browser": "chromium",
             "headless": True,
             "fresh_context_per_condition": True,
-            "permitted_origin": "http://127.0.0.1:8000",
+            "permitted_origin": args.authorized_origin,
+            "allowed_link_prefixes": args.allow_link_prefix,
+            "navigation_wait": args.navigation_wait,
+            "allowed_methods": ["GET", "HEAD"],
             "service_workers": "block"
         },
         "trials": trials,

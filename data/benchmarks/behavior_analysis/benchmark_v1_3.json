@@ -1,0 +1,1177 @@
+{
+  "dataset_version": "1.3",
+  "construction_seed": 2710,
+  "labeling_note": "All held-out examples are newly authored constructed scenarios, with fresh finding IDs and interaction labels, not sent to the evaluated model in prior runs. The development cases are the previously exercised v1.1 development inputs. No model predictions were used to assign labels; no case is represented as an independently annotated real website measurement.",
+  "cases": [
+    {
+      "case_id": "behavior-case-16",
+      "split": "development",
+      "input_finding": {
+        "finding_id": "benchmark-finding-16",
+        "interaction_path": [
+          "Open section 16"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "The supplied context documents a chart renderer exporting a user-requested report graphic."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-case-17",
+      "split": "development",
+      "input_finding": {
+        "finding_id": "benchmark-finding-17",
+        "interaction_path": [
+          "Open section 17"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "WebGL parameters are queried by a visible 3D scene to select a supported rendering mode."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-case-21",
+      "split": "development",
+      "input_finding": {
+        "finding_id": "benchmark-finding-21",
+        "interaction_path": [
+          "Open section 21"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-case-27",
+      "split": "development",
+      "input_finding": {
+        "finding_id": "benchmark-finding-27",
+        "interaction_path": [
+          "Open section 27"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "related_api_sequence": "A controlled test script combines serialized Canvas output with a WebGL renderer string into a stable browser identifier."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-case-28",
+      "split": "development",
+      "input_finding": {
+        "finding_id": "benchmark-finding-28",
+        "interaction_path": [
+          "Open section 28"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "script_purpose": "The supplied analysis context says several hardware and rendering attributes are combined across sessions to recognize the same browser."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-case-29",
+      "split": "development",
+      "input_finding": {
+        "finding_id": "benchmark-finding-29",
+        "interaction_path": [
+          "Open section 29"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-01",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-01",
+        "interaction_path": [
+          "Inspect tile 6548"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "related_api_sequence": "Canvas and renderer characteristics are aggregated into a stable key retained between separate visits."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-02",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-02",
+        "interaction_path": [
+          "Inspect tile 1190"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "An architectural model viewer checks a graphics capability to choose a compatible outline effect."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-03",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-03",
+        "interaction_path": [
+          "Inspect tile 3876"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-04",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-04",
+        "interaction_path": [
+          "Inspect tile 2240"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "The report builder serializes its chart after the user requests an image export."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-05",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-05",
+        "interaction_path": [
+          "Inspect tile 9314"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "data_transmission": "A controlled collector receives a digest assembled from rendering output and device characteristics for returning-browser matching."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-06",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-06",
+        "interaction_path": [
+          "Inspect tile 8325"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "data_transmission": "The scenario records upload of a graphics-derived token together with hardware traits for recognizing repeat visits."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-07",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-07",
+        "interaction_path": [
+          "Inspect tile 6871"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "The media editor creates a thumbnail from the clip frame the user selected for preview."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-08",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-08",
+        "interaction_path": [
+          "Inspect tile 7019"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-09",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-09",
+        "interaction_path": [
+          "Inspect tile 7225"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "A spreadsheet view renders sparklines for the visible cells using Canvas drawing operations."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-10",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-10",
+        "interaction_path": [
+          "Inspect tile 6566"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "related_api_sequence": "The supplied sequence combines GPU limits and serialized drawing output to generate a recurring browser key."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-11",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-11",
+        "interaction_path": [
+          "Inspect tile 6911"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "A scanned-page tool samples pixels to display the requested deskew adjustment before saving."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-12",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-12",
+        "interaction_path": [
+          "Inspect tile 4270"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "A route planner draws the user's chosen path into a Canvas preview on the map."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-13",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-13",
+        "interaction_path": [
+          "Inspect tile 9182"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "data_transmission": "The context describes sending a composite graphics identifier to a controlled service for cross-visit recognition."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-14",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-14",
+        "interaction_path": [
+          "Inspect tile 6136"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "related_api_sequence": "A controlled scenario combines a Canvas rendering result with WebGL vendor traits to derive a persistent browser identifier."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-15",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-15",
+        "interaction_path": [
+          "Inspect tile 7739"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-16",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-16",
+        "interaction_path": [
+          "Inspect tile 5747"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-17",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-17",
+        "interaction_path": [
+          "Inspect tile 3166"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "A game scene queries a texture limit to choose the highest supported visual quality setting."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-18",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-18",
+        "interaction_path": [
+          "Inspect tile 2072"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "initial_load",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": false,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "functional_context": "The paint workspace reads pixels to show a live preview of the brush color selected by the user."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "likely_benign",
+        "rationale": "The case supplies positive context tying the API use to a specific ordinary user-facing function.",
+        "evidence_source": "constructed",
+        "case_category": "benign",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-19",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-19",
+        "interaction_path": [
+          "Inspect tile 9371"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "script_purpose": "A documented purpose is to match a returning browser by preserving a multi-attribute graphics profile."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-20",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-20",
+        "interaction_path": [
+          "Inspect tile 9031"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-21",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-21",
+        "interaction_path": [
+          "Inspect tile 3064"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "analysis_context": {
+          "script_purpose": "The supplied script purpose describes distinguishing browsers across sessions from a composite graphics signature."
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "potentially_fingerprinting_related",
+        "rationale": "The case supplies explicit composite identification, persistence, script-purpose, or transmission context beyond the API name.",
+        "evidence_source": "constructed",
+        "case_category": "fingerprinting_related",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-22",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-22",
+        "interaction_path": [
+          "Inspect tile 9277"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-23",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-23",
+        "interaction_path": [
+          "Inspect tile 3355"
+        ],
+        "browser_observation": {
+          "api_method": "WebGLRenderingContext.prototype.getParameter",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    },
+    {
+      "case_id": "behavior-heldout-v1_3-24",
+      "split": "held_out",
+      "input_finding": {
+        "finding_id": "benchmark-finding-v1_3-24",
+        "interaction_path": [
+          "Inspect tile 4250"
+        ],
+        "browser_observation": {
+          "api_method": "HTMLCanvasElement.prototype.toDataURL",
+          "event_count": 1,
+          "observation_kind": "newly_attributed_action",
+          "timestamps_ms": [
+            30.0
+          ]
+        },
+        "observation_context": {
+          "final_action_attribution_complete": true,
+          "path_contains_document_navigation": false
+        },
+        "deterministic_validation": {
+          "status": "missing",
+          "result": null,
+          "references": []
+        },
+        "source_references": {
+          "benchmark_case": "benchmark_context.json"
+        }
+      },
+      "ground_truth": {
+        "label": "insufficient_evidence",
+        "rationale": "The available evidence is incomplete or ambiguous and does not establish purpose.",
+        "evidence_source": "constructed",
+        "case_category": "ambiguous",
+        "example_type": "constructed"
+      }
+    }
+  ]
+}

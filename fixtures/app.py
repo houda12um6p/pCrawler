@@ -104,5 +104,50 @@ def network_scope_redirect():
     return redirect("http://127.0.0.1:9001/blocked")
 
 
+@app.route("/readiness-flow")
+def readiness_flow():
+    return render_template("readiness_flow.html")
+
+
+@app.route("/readiness-empty")
+def readiness_empty():
+    return render_template("readiness_empty.html")
+
+
+@app.route("/overlay-flow")
+def overlay_flow():
+    return render_template("overlay_flow.html")
+
+
+@app.route("/menu-flow")
+def menu_flow():
+    return render_template("menu_flow.html", page="home")
+
+
+@app.route("/menu-flow/info")
+def menu_flow_info():
+    return render_template("menu_flow.html", page="info")
+
+
+@app.route("/validator-portability")
+def validator_portability():
+    return render_template("validator_portability.html")
+
+
+@app.route("/validator-portability-probe.svg")
+def validator_portability_probe():
+    return Response('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>', mimetype="image/svg+xml")
+
+
+@app.route("/validator-navigation")
+def validator_navigation():
+    return render_template("validator_navigation.html", page="home")
+
+
+@app.route("/validator-navigation/observed")
+def validator_navigation_observed():
+    return render_template("validator_navigation.html", page="observed")
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=8000)

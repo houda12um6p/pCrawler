@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Validator Navigation</title>
+</head>
+<body>
+  {% if page == "home" %}
+  <main>
+    <h1>Validator Navigation Home</h1>
+    <a href="/validator-navigation/observed" data-pcrawler-safe-link="true">Open Navigation Observation</a>
+  </main>
+  {% else %}
+  <main>
+    <h1>Validator Navigation Observed</h1>
+  </main>
+  <script>
+    const canvas = document.createElement("canvas")
+    const context = canvas.getContext("2d")
+    context.fillRect(0, 0, 4, 4)
+    canvas.toDataURL()
+  </script>
+  {% endif %}
+</body>
+</html>

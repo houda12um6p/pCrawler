@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Validator Portability</title>
+</head>
+<body>
+  <main>
+    <h1 id="heading">Validator Portability Home</h1>
+    <img src="http://127.0.0.1:8000/validator-portability-probe.svg" alt="Blocked origin probe">
+    <button id="openValidatorPanel" type="button">Open Validation Panel</button>
+    <button id="runValidatorCanvas" type="button" hidden>Run Validation Canvas</button>
+  </main>
+  <script>
+    const canvas = document.createElement("canvas")
+    const context = canvas.getContext("2d")
+    context.fillRect(0, 0, 4, 4)
+    context.getImageData(0, 0, 1, 1)
+
+    document.getElementById("openValidatorPanel").addEventListener("click", () => {
+      document.getElementById("heading").textContent = "Validator Portability Panel"
+      document.getElementById("openValidatorPanel").hidden = true
+      document.getElementById("runValidatorCanvas").hidden = false
+    })
+
+    document.getElementById("runValidatorCanvas").addEventListener("click", () => {
+      canvas.toDataURL()
+      document.getElementById("heading").textContent = "Validator Portability Complete"
+    })
+  </script>
+</body>
+</html>

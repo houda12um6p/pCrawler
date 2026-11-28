@@ -1,12 +1,10 @@
 from urllib.parse import urljoin, urlparse
 
 
-PERMITTED_SCHEME = "http"
-PERMITTED_HOST = "127.0.0.1"
-PERMITTED_PORT = 8000
+DEFAULT_ORIGIN = "http://127.0.0.1:8000"
 
 
-def parsed_origin(url):
+def parsed_origin(url, origin_only=False):
     parsed_url = urlparse(url)
 
     try:
@@ -14,14 +12,64 @@ def parsed_origin(url):
     except ValueError:
         return None
 
-    if parsed_url.username or parsed_url.password or not parsed_url.hostname:
+    if (
+        parsed_url.scheme.lower() not in {"http", "https"}
+        or parsed_url.username
+        or parsed_url.password
+        or not parsed_url.hostname
+    ):
         return None
 
-    return parsed_url.scheme.lower(), parsed_url.hostname.lower(), port
+    if origin_only and (
+        parsed_url.path not in {"", "/"}
+        or parsed_url.params
+        or parsed_url.query
+        or parsed_url.fragment
+    ):
+        return None
+
+    effective_port = port or (443 if parsed_url.scheme.lower() == "https" else 80)
+    return parsed_url.scheme.lower(), parsed_url.hostname.lower(), effective_port
 
 
-def permitted_request(url):
-    return parsed_origin(url) == (PERMITTED_SCHEME, PERMITTED_HOST, PERMITTED_PORT)
+def origin_text(origin):
+    scheme, host, port = origin
+
+    if (scheme, port) in {("http", 80), ("https", 443)}:
+        return f"{scheme}://{host}"
+
+    return f"{scheme}://{host}:{port}"
+
+
+def configured_origin(target_url, authorized_origin, authorization_confirmed):
+    target = parsed_origin(target_url)
+    default = parsed_origin(DEFAULT_ORIGIN)
+
+    if target is None:
+        raise ValueError("Target URL must use a complete HTTP or HTTPS origin without credentials")
+
+    if authorized_origin is None:
+        if target != default:
+            raise ValueError("Non-default targets require --authorized-origin and --confirm-authorization")
+        return origin_text(default)
+
+    authorized = parsed_origin(authorized_origin, origin_only=True)
+    if authorized is None:
+        raise ValueError("Authorized origin must contain only an HTTP or HTTPS scheme, host and optional port")
+    if "*" in authorized[1]:
+        raise ValueError("Authorized origin must not contain wildcards")
+    if target != authorized:
+        raise ValueError("Target URL origin must exactly match --authorized-origin")
+    if authorized != default and not authorization_confirmed:
+        raise ValueError("Non-default origins require --confirm-authorization")
+    if authorized[1] != "127.0.0.1" and authorized[0] != "https":
+        raise ValueError("External authorized origins must use HTTPS")
+
+    return origin_text(authorized)
+
+
+def permitted_request(url, authorized_origin=DEFAULT_ORIGIN):
+    return parsed_origin(url) == parsed_origin(authorized_origin, origin_only=True)
 
 
 def blocked_request(request, reason):
@@ -47,14 +95,14 @@ def blocked_url(url, method, resource_type, reason):
     }
 
 
-def install_network_restriction(context, blocked_requests):
+def install_network_restriction(context, blocked_requests, authorized_origin=DEFAULT_ORIGIN):
     primary_page = {"page": None}
 
     def route_request(route, request):
         if request.method not in {"GET", "HEAD"}:
             blocked_requests.append(blocked_request(request, "method_not_allowed"))
             route.abort()
-        elif not permitted_request(request.url):
+        elif not permitted_request(request.url, authorized_origin):
             blocked_requests.append(blocked_request(request, "origin_not_allowed"))
             route.abort()
         else:

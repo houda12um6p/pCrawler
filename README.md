@@ -71,14 +71,14 @@ Reproduce the documented benchmark with [the evaluation protocol](docs/research_
 
 ## Project contents
 
-- `agents/` — exploration, analysis, validation planning, and orchestration.
-- `instrumentation/` — selected Canvas and WebGL call monitoring.
-- `fixtures/` — local controlled Flask pages and test behaviors.
-- `scripts/` — crawling, evidence, validation, evaluation, report, and check tools.
-- `docs/` — architecture, research methods, reports, security, and reproduction.
-- `data/benchmarks/` — controlled benchmark manifests and separate evaluation labels.
-- `web/` — authenticated research dashboard frontend.
-- `web_backend/` — Flask API, account/session handling, SQLite queue, normalized research views, and worker.
-- `data/web_platform/` — private account metadata, live pipeline output and generated reports; ignored by Git.
+- `agents/`    exploration, analysis, validation planning, and orchestration.
+- `instrumentation/`    selected Canvas and WebGL call monitoring.
+- `fixtures/`    local controlled Flask pages and test behaviors.
+- `scripts/`    crawling, evidence, validation, evaluation, report, and check tools.
+- `docs/`    architecture, research methods, reports, security, and reproduction.
+- `data/benchmarks/`    controlled benchmark manifests and separate evaluation labels.
+- `web/`    authenticated research dashboard frontend.
+- `web_backend/`    Flask API, account/session handling, SQLite queue, normalized research views, and worker.
+- `data/web_platform/`    private account metadata, live pipeline output and generated reports; ignored by Git.
 
 Raw evidence under `data/raw/` and browser session data are ignored by Git by default. Reviewed Phase 30 HTML examples are retained under `data/reports/phase30_20261128/`. Review every report before sharing; derived report sanitization does not make every raw artifact suitable for public release.

@@ -1,0 +1,183 @@
+name: pcrawler
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    ports:
+      - "${PCRAWLER_WEB_BIND:-127.0.0.1}:${PCRAWLER_WEB_PORT:-8080}:${PCRAWLER_WEB_CONTAINER_PORT:-8080}"
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,uid=101,gid=101,mode=1777
+      - /var/cache/nginx:rw,noexec,nosuid,size=32m,uid=101,gid=101,mode=0750
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    restart: unless-stopped
+    networks:
+      - proxy
+      - frontend
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    command:
+      - gunicorn
+      - --bind
+      - 0.0.0.0:8765
+      - --workers
+      - "1"
+      - --worker-class
+      - gthread
+      - --threads
+      - "4"
+      - --timeout
+      - "30"
+      - --graceful-timeout
+      - "20"
+      - --error-logfile
+      - "-"
+      - web_backend.app:create_app()
+    environment:
+      PCRAWLER_PLATFORM_DATA_DIR: /app/data/web_platform
+      PCRAWLER_PLATFORM_DATABASE_PATH: /app/data/web_platform_meta/platform.sqlite3
+      PCRAWLER_PLATFORM_SECRET_FILE: /run/secrets/platform_session_secret
+      PCRAWLER_ALLOWED_ORIGINS: ${PCRAWLER_ALLOWED_ORIGINS:-http://127.0.0.1:8080}
+      PCRAWLER_COOKIE_SECURE: ${PCRAWLER_COOKIE_SECURE:-0}
+    secrets:
+      - platform_session_secret
+    volumes:
+      - platform_data:/app/data/web_platform:ro
+      - platform_metadata:/app/data/web_platform_meta
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,uid=10001,gid=10001,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/v1/health', timeout=2).read()"
+      interval: 15s
+      timeout: 4s
+      start_period: 20s
+      retries: 4
+    networks:
+      - frontend
+      - backend
+
+  fixture:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    command:
+      - gunicorn
+      - --bind
+      - 127.0.0.1:8000
+      - --workers
+      - "1"
+      - --worker-class
+      - gthread
+      - --threads
+      - "4"
+      - --error-logfile
+      - "-"
+      - fixtures.app:app
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    cpus: 0.5
+    pids_limit: 64
+    init: true
+    restart: unless-stopped
+    network_mode: none
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/dynamic-panels', timeout=2).read()"
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.worker
+    environment:
+      PCRAWLER_PLATFORM_DATA_DIR: /app/data/web_platform
+      PCRAWLER_PLATFORM_DATABASE_PATH: /app/data/web_platform_meta/platform.sqlite3
+      HOME: /tmp/pcrawler-home
+    volumes:
+      - platform_data:/app/data/web_platform
+      - platform_metadata:/app/data/web_platform_meta
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=1024m,uid=10001,gid=10001,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    cpus: 2.0
+    pids_limit: 256
+    shm_size: 512m
+    init: true
+    stop_grace_period: 35s
+    restart: unless-stopped
+    network_mode: service:fixture
+    depends_on:
+      fixture:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os; from web_backend.jobs import worker_available; raise SystemExit(0 if worker_available(os.environ['PCRAWLER_PLATFORM_DATABASE_PATH']) else 1)"
+      interval: 10s
+      timeout: 4s
+      start_period: 15s
+      retries: 4
+
+networks:
+  proxy:
+    driver: bridge
+  frontend:
+    internal: true
+  backend:
+    internal: true
+
+volumes:
+  platform_data:
+  platform_metadata:
+
+secrets:
+  platform_session_secret:
+    file: ${PCRAWLER_SESSION_SECRET_FILE:?Set PCRAWLER_SESSION_SECRET_FILE in .env}

@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/playwright/python:v1.65.2-noble@sha256:38dd67fc654b56b3cba611e4c8eb71cd33750e1cd29eea2a5dc00b484817a75f
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PCRAWLER_PLATFORM_DATA_DIR=/app/data/web_platform \
+    HOME=/tmp/pcrawler-home
+
+WORKDIR /app
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --requirement /tmp/requirements.txt \
+    && useradd --uid 10001 --create-home --shell /usr/sbin/nologin pcrawler
+
+COPY agents /app/agents
+COPY fixtures /app/fixtures
+COPY instrumentation /app/instrumentation
+COPY scripts /app/scripts
+COPY web_backend /app/web_backend
+COPY network_safety.py /app/network_safety.py
+
+RUN mkdir -p /app/data/web_platform /app/data/web_platform_meta /tmp/pcrawler-home \
+    && chown -R 10001:10001 /app/data /tmp/pcrawler-home
+
+USER 10001:10001
+
+CMD ["python", "-m", "web_backend.worker", "--poll-seconds", "0.5"]

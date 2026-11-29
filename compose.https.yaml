@@ -1,0 +1,30 @@
+services:
+  web:
+    profiles:
+      - local-http
+
+  web_tls:
+    extends:
+      file: compose.yaml
+      service: web
+    profiles:
+      - https
+    ports: !override
+      - "${PCRAWLER_WEB_BIND:-127.0.0.1}:${PCRAWLER_WEB_PORT:-443}:8443"
+    volumes: !override
+      - ./deploy/nginx/https.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${PCRAWLER_TLS_CERT_FILE:?Set PCRAWLER_TLS_CERT_FILE to the certificate chain file}:/run/tls/fullchain.pem:ro
+      - ${PCRAWLER_TLS_KEY_FILE:?Set PCRAWLER_TLS_KEY_FILE to the private key file}:/run/tls/private.key:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - nginx -t && test -s /run/tls/fullchain.pem && test -s /run/tls/private.key
+      interval: 20s
+      timeout: 4s
+      start_period: 5s
+      retries: 3
+
+  api:
+    environment:
+      PCRAWLER_ALLOWED_ORIGINS: ${PCRAWLER_HTTPS_ORIGIN:?Set PCRAWLER_HTTPS_ORIGIN to the exact https origin}
+      PCRAWLER_COOKIE_SECURE: "1"

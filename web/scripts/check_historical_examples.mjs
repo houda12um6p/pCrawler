@@ -28,6 +28,12 @@ function nearlyEqual(left, right) {
 }
 
 
+const fullPrecisionRuns = new Set(["phase30-reproduction", "qwen-exploration-failed"]);
+assert.equal(sample.experiments.length, 6);
+assert.equal(sample.experiments.flatMap((item) => item.findings).length, 5);
+assert.equal(sample.experiments.find((item) => item.id === "ablation-ai-exploration").reportPath, null);
+assert.equal(sample.experiments.find((item) => item.id === "ablation-deterministic").reportPath, "/reports/complete_controlled.html");
+
 for (const example of sample.experiments) {
   const directory = sourceDirectories[example.id];
   assert.ok(directory, `No source mapping for ${example.id}`);
@@ -35,7 +41,15 @@ for (const example of sample.experiments) {
   assert.equal(example.runIdentifier, report.run_id, `${example.id} run identifier`);
   assert.equal(example.status, report.status, `${example.id} status`);
   assert.equal(example.strategy, report.configuration?.strategy_used, `${example.id} strategy`);
-  assert.ok(nearlyEqual(example.elapsedSeconds, report.elapsed_seconds), `${example.id} elapsed seconds`);
+  if (fullPrecisionRuns.has(example.id)) {
+    assert.equal(example.elapsedSeconds, report.elapsed_seconds, `${example.id} exact pipeline elapsed seconds`);
+  } else {
+    assert.ok(nearlyEqual(example.elapsedSeconds, report.elapsed_seconds), `${example.id} elapsed seconds`);
+  }
+  if (example.reportPath) {
+    const html = await readFile(resolve(PROJECT_ROOT, "web_backend", example.reportPath.slice(1)), "utf8");
+    assert.ok(html.includes(`Run <code>${report.run_id}</code>`), `${example.id} HTML report identifies a different run`);
+  }
   assert.equal(example.browserActions, report.global_usage?.browser_actions, `${example.id} browser actions`);
   assert.equal(example.errors.length, report.errors?.length || 0, `${example.id} error count`);
 

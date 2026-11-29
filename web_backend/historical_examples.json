@@ -65,7 +65,7 @@
       "browserActions": 27,
       "explorationActions": 12,
       "apiObservationEvents": 1,
-      "elapsedSeconds": 37.085,
+      "elapsedSeconds": 37.08455446900916,
       "modelUsage": [
         { "component": "Exploration", "mode": "Deterministic BFS", "calls": 0, "accepted": 0, "fallbacks": 0 },
         { "component": "Behavior Analysis", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 },
@@ -228,7 +228,7 @@
         { "component": "Validation Planning", "mode": "Deterministic baseline", "calls": 0, "accepted": 0, "fallbacks": 0 }
       ],
       "errors": [],
-      "reportPath": "/reports/complete_controlled.html",
+      "reportPath": null,
       "findings": [
         {
           "findingId": "finding-ae88c595efbb0a412c2d",
@@ -273,7 +273,7 @@
       "browserActions": 0,
       "explorationActions": 0,
       "apiObservationEvents": null,
-      "elapsedSeconds": 9.925,
+      "elapsedSeconds": 9.92493289799313,
       "modelUsage": [
         { "component": "Exploration", "mode": "Qwen requested; stage failed before model use", "calls": 0, "accepted": 0, "fallbacks": 0 },
         { "component": "Behavior Analysis", "mode": "Skipped upstream failure", "calls": 0, "accepted": 0, "fallbacks": 0 },

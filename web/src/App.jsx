@@ -1,17 +1,17 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import ResearchOverview, { BrandMark, Icon } from "./ResearchOverview";
+import { experimentTitle, fixtureLabel } from "./data/overview";
+import { ApiMethod, evidenceLabel, InteractionPath } from "./EvidenceLabels";
 import { apiRequest, getExperimentDetail, getFinding, getFixtures, loadResearchData } from "./data/researchAdapter";
 
 
 const navigation = [
-  { label: "Overview", path: "/overview" },
-  { label: "Experiments", path: "/experiments" },
-  { label: "New experiment", path: "/new-experiment" },
-  { label: "Findings", path: "/findings" },
-  { label: "Reports", path: "/reports" }
+  { label: "Overview", path: "/overview", icon: "overview" },
+  { label: "Experiments", path: "/experiments", icon: "experiments" },
+  { label: "New experiment", path: "/new-experiment", icon: "plus" },
+  { label: "Findings", path: "/findings", icon: "findings" },
+  { label: "Reports", path: "/reports", icon: "reports" }
 ];
-
-const classificationLabels = new Set(["likely_benign", "potentially_fingerprinting_related", "insufficient_evidence"]);
-
 
 function currentRoute() {
   const route = window.location.hash.slice(1) || "/overview";
@@ -51,12 +51,7 @@ function statusLabel(status) {
 
 
 function observationLabel(category) {
-  return ({
-    initial_load: "Initial-load",
-    newly_attributed_action: "Action-associated",
-    navigation_load: "Navigation-load",
-    unknown: "Unknown context"
-  })[category] || category || "Not recorded";
+  return evidenceLabel(category);
 }
 
 
@@ -81,64 +76,60 @@ function Status({ value }) {
 
 
 function FindingLink({ finding }) {
-  return <a className="finding-link" href={`#/finding/${encodeURIComponent(finding.findingId)}`}>{finding.findingId}</a>;
+  const id = finding.findingId;
+  const short = id.length > 22 ? `${id.slice(0, 12)}…${id.slice(-6)}` : id;
+  return <a className="finding-link" href={`#/finding/${encodeURIComponent(id)}`} title={id} aria-label={`Open finding ${id}`}>{short}</a>;
 }
 
+function sharedReportPaths(experiments) {
+  const seen = new Set();
+  const shared = new Set();
+  for (const { reportPath } of experiments) {
+    if (!reportPath) continue;
+    if (seen.has(reportPath)) shared.add(reportPath);
+    seen.add(reportPath);
+  }
+  return shared;
+}
 
-function ExperimentTable({ experiments, emptyText = "No experiments match this view.", detailed = false }) {
+function ExperimentTable({ experiments, emptyText = "No experiments match this view.", detailed = false, sharedReports }) {
   if (!experiments.length) return <div className="empty-state">{emptyText}</div>;
-  return <div className="table-wrap"><table className={`data-table ${detailed ? "experiment-table" : ""}`}>
-    <thead><tr><th>Experiment</th>{detailed && <th>Target fixture</th>}<th>Strategy</th><th>Status</th>{detailed && <th>Observations</th>}<th>Findings</th><th>Duration</th></tr></thead>
+  return <div className="table-wrap"><table className={`data-table ${detailed ? "experiment-table" : "recent-table"}`}>
+    <thead><tr><th>Experiment</th>{detailed && <th>Target fixture</th>}<th>Strategy</th><th>Status</th>{detailed && <th>Observations</th>}<th>Findings</th><th title="Reported elapsed time. Live jobs can use job wall time when pipeline elapsed time is unavailable.">Duration</th><th><span className="sr-only">Actions</span></th></tr></thead>
     <tbody>{experiments.map((experiment) => <tr key={experiment.id}>
       <td data-label="Experiment"><a className="row-link" href={`#/experiment/${encodeURIComponent(experiment.id)}`}>
-        <span>{experiment.runIdentifier}</span><small>{experiment.runGroup || "Historical example"}</small>
+        <span>{experimentTitle(experiment)}</span>{detailed && <small>{experiment.kind === "live" ? "Platform job" : "Historical example"} · {formatDate(experiment.createdAt || experiment.date)}</small>}
       </a></td>
-      {detailed && <td data-label="Target fixture">{experiment.targetFixture || "Not recorded"}</td>}
-      <td data-label="Strategy">{strategyLabel(experiment.strategy)}</td>
+      {detailed && <td data-label="Target fixture">{fixtureLabel(experiment.targetFixture)}</td>}
+      <td data-label="Strategy"><span className="strategy-tag">{!detailed && experiment.strategy === "agent" ? "Qwen" : strategyLabel(experiment.strategy)}</span></td>
       <td data-label="Status"><Status value={experiment.status} /></td>
       {detailed && <td data-label="Observations">{experiment.apiObservationEvents ?? "Not recorded"}</td>}
       <td data-label="Findings">{experiment.findingCount ?? experiment.findings?.length ?? "Not recorded"}</td>
       <td data-label="Duration">{formatDuration(experiment.elapsedSeconds)}</td>
+      <td className="row-actions" data-label="Actions">{detailed && safeReportHref(experiment.reportPath) && (
+        sharedReports?.has(experiment.reportPath)
+          ? <a href={experiment.reportPath} download aria-label={`Download shared reference linked from ${experimentTitle(experiment)}`}>Shared reference</a>
+          : <a href={experiment.reportPath} download aria-label={`Download report for ${experimentTitle(experiment)}`}>Report</a>
+      )}<a className="row-more" href={"#/experiment/" + encodeURIComponent(experiment.id)} aria-label={"Open " + experimentTitle(experiment) + " details"}>···</a></td>
     </tr>)}</tbody>
   </table></div>;
 }
 
 
-function FindingTable({ findings }) {
-  if (!findings.length) return <div className="empty-state">No findings are available in this historical sample.</div>;
+function FindingTable({ findings, experiments }) {
+  if (!findings.length) return <div className="empty-state">No finding records are available.</div>;
+  const titles = new Map(experiments.map((experiment) => [experiment.id, experimentTitle(experiment)]));
   return <div className="table-wrap finding-table-wrap"><table className="data-table finding-table">
-    <thead><tr><th>Finding</th><th>API method</th><th>Observation</th><th>Validation</th><th>Purpose classification</th><th>Experiment</th></tr></thead>
+    <thead><tr><th>Finding</th><th>API and path</th><th>Observation</th><th>Validation</th><th>Purpose classification</th><th>Experiment</th></tr></thead>
     <tbody>{findings.map((finding) => <tr key={finding.findingId}>
       <td data-label="Finding"><FindingLink finding={finding} /></td>
-      <td data-label="API method"><code className="method-name">{finding.apiMethod}</code></td>
+      <td className="finding-method-cell" data-label="API and path"><ApiMethod method={finding.apiMethod} /><InteractionPath steps={finding.interactionPath} /></td>
       <td data-label="Observation">{observationLabel(finding.observationCategory)}</td>
-      <td data-label="Validation">{finding.validation?.assessment || "Not validated"}</td>
-      <td data-label="Purpose classification"><code>{finding.analysis?.classification || "Not recorded"}</code></td>
-      <td data-label="Experiment"><a className="text-link" href={`#/experiment/${encodeURIComponent(finding.experimentId)}`}>{finding.experimentIdentifier}</a></td>
+      <td data-label="Validation"><span>{evidenceLabel(finding.validation?.assessment, "Not validated")}</span>{Number.isInteger(finding.validation?.completedTrials) && <small className="cell-detail">{finding.validation.completedTrials} / {finding.validation.requestedRepetitions ?? "unknown"} repetitions</small>}</td>
+      <td data-label="Purpose classification">{evidenceLabel(finding.analysis?.classification)}</td>
+      <td data-label="Experiment"><a className="text-link" href={`#/experiment/${encodeURIComponent(finding.experimentId)}`}>{titles.get(finding.experimentId) || finding.experimentIdentifier}</a><small className="cell-detail">{fixtureLabel(finding.targetFixture)} · {finding.experimentId?.startsWith("job-") ? "Platform job" : "Historical example"}</small></td>
     </tr>)}</tbody>
   </table></div>;
-}
-
-
-function Overview({ data }) {
-  const metrics = [
-    { label: "Platform jobs", value: data.metrics.platformJobs ?? 0, note: "Live web-submitted runs" },
-    { label: "Live API observations", value: data.metrics.platformObservationEvents ?? 0, note: "Recorded events in platform jobs" },
-    { label: "Live findings", value: data.metrics.platformFindings ?? 0, note: "Stable finding records" },
-    { label: "Historical examples", value: data.metrics.historicalExamples ?? 0, note: "Kept separate from live results" }
-  ];
-  return <>
-    <PageHeading title="Overview" description="Explore, observe and validate browser API behavior." />
-    <SampleNotice label={data.sampleLabel} />
-    <div className="metric-grid">{metrics.map((metric) => <section className="metric" key={metric.label}>
-      <span className="metric-label">{metric.label}</span><strong>{metric.value}</strong><span className="metric-note">{metric.note}</span>
-    </section>)}</div>
-    <section className="content-section">
-      <div className="section-heading"><div><h2>Recent experiments</h2><p>Platform jobs and reviewed historical records, clearly labeled.</p></div><a className="text-link" href="#/experiments">All experiments</a></div>
-      <ExperimentTable experiments={data.experiments.slice(0, 6)} />
-    </section>
-    <p className="scope-note">{data.metrics.platformValidatedAssociations ?? 0} distinct live validated API and action-path associations. Reproduced browser API activity does not by itself establish fingerprinting intent.</p>
-  </>;
 }
 
 
@@ -147,16 +138,15 @@ function Experiments({ data }) {
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (!normalized) return data.experiments;
-    return data.experiments.filter((experiment) => [experiment.runIdentifier, experiment.runGroup, experiment.targetFixture, experiment.strategy, experiment.status].join(" ").toLowerCase().includes(normalized));
+    return data.experiments.filter((experiment) => [experimentTitle(experiment), experiment.runIdentifier, experiment.runGroup, experiment.targetFixture, experiment.kind, experiment.strategy, statusLabel(experiment.status)].join(" ").toLowerCase().includes(normalized));
   }, [data.experiments, query]);
   return <>
     <PageHeading title="Experiments" description="Browse reviewed exploration and validation runs." />
-    <SampleNotice label={data.sampleLabel} />
     <section className="content-section">
       <div className="section-heading"><div><h2>Experiment records</h2><p>{data.metrics.platformJobs ?? 0} live platform jobs · {data.metrics.historicalExamples ?? 0} historical examples</p></div>
         <label className="search-field"><span>Search experiments</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Run, fixture, or strategy" /></label>
       </div>
-      <ExperimentTable experiments={filtered} emptyText="No historical experiments match that search." detailed />
+      <ExperimentTable experiments={filtered} emptyText="No experiment records match that search." detailed sharedReports={sharedReportPaths(data.experiments)} />
     </section>
     <p className="quiet-note">New runs are limited to approved controlled fixtures and bounded budgets.</p>
   </>;
@@ -166,9 +156,8 @@ function Experiments({ data }) {
 function Findings({ data }) {
   return <>
       <PageHeading title="Findings" description="Observed API activity, kept separate from purpose interpretation." />
-    <SampleNotice label={data.sampleLabel} />
     <section className="content-section"><div className="section-heading"><div><h2>Research findings</h2><p>{data.findings.length} stable finding records in the selected sample.</p></div></div>
-      <FindingTable findings={data.findings} />
+      <FindingTable findings={data.findings} experiments={data.experiments} />
     </section>
     <p className="quiet-note">Canvas and WebGL operations have functional uses. Purpose labels remain evidence-qualified.</p>
   </>;
@@ -177,14 +166,19 @@ function Findings({ data }) {
 
 function Reports({ data }) {
   return <>
-    <PageHeading title="Reports" description="Reviewed, static HTML reports from historical experiments." />
-    <SampleNotice label={data.sampleLabel} />
+    <PageHeading title="Reports" description="Download reviewed historical reports and available platform job reports." />
     <section className="content-section"><div className="section-heading"><div><h2>Available reports</h2><p>Offline copies; no raw evidence directory is exposed.</p></div></div>
-      {data.reports.length ? <div className="report-list">{data.reports.map((report) => <article className="report-row" key={report.id}>
-        <div><h3>{report.name}</h3><p><span>{report.type}</span><span className="separator">·</span><span>Run {report.runIdentifier}</span></p></div>
+      {data.reports.length ? <div className="report-list">{data.reports.map((report) => {
+        const sources = data.experiments.filter((experiment) => experiment.reportPath === report.href);
+        return <article className="report-row" key={report.id}>
+        <div><h3>{report.name}</h3><p>{report.type}</p>
+          {sources.length > 1 && <p className="shared-report-note">Shared reference. One archived report is linked from the records below. The report identifies the run it documents.</p>}
+          {sources.map((experiment) => <p key={experiment.id}><a className="text-link" href={"#/experiment/" + encodeURIComponent(experiment.id)}>{experimentTitle(experiment)}</a><span className="separator">·</span>{statusLabel(experiment.status)}</p>)}
+        </div>
         <span className="availability"><span className="availability-dot" />{report.availability}</span>
-        {safeReportHref(report.href) ? <a className="open-report" href={report.href} download>Download report</a> : <span className="muted">Not available</span>}
-      </article>)}</div> : <div className="empty-state">No reviewed reports are available.</div>}
+        {safeReportHref(report.href) ? <a className="open-report" href={report.href} download>{sources.length > 1 ? "Download shared report" : "Download report"}</a> : <span className="muted">Not available</span>}
+      </article>;
+      })}</div> : <div className="empty-state">No reports are available.</div>}
     </section>
   </>;
 }
@@ -218,8 +212,8 @@ function ObservationList({ findings, eventCount }) {
       {["initial_load", "newly_attributed_action", "navigation_load"].map((category) => <div className="category-count" key={category}><span>{observationLabel(category)}</span><strong>{counts[category]}</strong></div>)}
     </div>
     <div className="observation-list">{findings.map((finding) => <article className="observation-row" key={finding.findingId}>
-      <div className="observation-main"><span className={`category-pill category-${finding.observationCategory}`}>{observationLabel(finding.observationCategory)}</span><code className="method-name">{finding.apiMethod}</code><p>{finding.eventCount ?? "Not recorded"} event{finding.eventCount === 1 ? "" : "s"} · path: {finding.interactionPath.length ? finding.interactionPath.join(" → ") : "Not recorded"}</p></div>
-      <div className="provenance"><span>Callsite provenance</span><strong>{finding.provenance?.status === "measured" ? `Measured · ${finding.provenance.kind || "kind not recorded"} · ${finding.provenance.originRelationship || "origin not recorded"}` : "Not recorded"}</strong></div>
+      <div className="observation-main"><span className={`category-pill category-${finding.observationCategory}`}>{observationLabel(finding.observationCategory)}</span><ApiMethod method={finding.apiMethod} /><p>{finding.eventCount ?? "Not recorded"} event{finding.eventCount === 1 ? "" : "s"}</p><InteractionPath steps={finding.interactionPath} /></div>
+      <div className="provenance"><span>Callsite provenance</span><strong>{finding.provenance?.status === "measured" ? `Measured · ${evidenceLabel(finding.provenance.kind, "Kind not recorded")} · ${evidenceLabel(finding.provenance.originRelationship, "Origin not recorded")}` : "Not recorded"}</strong></div>
     </article>)}</div>
   </>;
 }
@@ -230,7 +224,7 @@ function ValidationPanel({ validation }) {
   const conditions = validation.conditions || {};
   const labels = { full_path: "Full path", prefix_control: "Prefix-only control", no_action_control: "No-action control" };
   return <>
-    <div className="validation-summary"><div><span>Validator assessment</span><strong>{validation.assessment || "Not recorded"}</strong></div><div><span>Completed / requested</span><strong>{validation.completedTrials ?? "Not recorded"} / {validation.requestedRepetitions ?? "Not recorded"}</strong></div><div><span>Incomplete trials</span><strong>{validation.incompleteTrials ?? "Not recorded"}</strong></div></div>
+    <div className="validation-summary"><div><span>Validator assessment</span><strong>{evidenceLabel(validation.assessment)}</strong></div><div><span>Completed / requested</span><strong>{validation.completedTrials ?? "Not recorded"} / {validation.requestedRepetitions ?? "Not recorded"}</strong></div><div><span>Incomplete trials</span><strong>{validation.incompleteTrials ?? "Not recorded"}</strong></div></div>
     <div className="condition-list">{["full_path", "prefix_control", "no_action_control"].map((key) => {
       const condition = conditions[key];
       return <div className="condition-row" key={key}><span>{labels[key]}</span><span>{condition ? `${condition.targetEventTrials ?? "Not recorded"} target-event trials` : "Not recorded"}</span><span>{condition ? `${condition.completed ?? "Not recorded"} completed` : "Not recorded"}</span></div>;
@@ -241,18 +235,17 @@ function ValidationPanel({ validation }) {
 
 function AnalysisPanel({ analysis }) {
   if (!analysis) return <div className="empty-state">Behavior analysis was not recorded.</div>;
-  const classification = classificationLabels.has(analysis.classification) ? analysis.classification : "Not recorded";
   return <div className="analysis-panel">
-    <div className="analysis-top"><div><span className="field-label">Accepted classification</span><code className="classification">{classification}</code></div><div><span className="field-label">Decision source</span><strong>{analysis.source || "Not recorded"}</strong></div></div>
-    {analysis.proposedClassification && <p className={`proposal ${analysis.proposalStatus === "rejected" ? "proposal-rejected" : ""}`}><span>Model proposal</span><code>{analysis.proposedClassification}</code><strong>{analysis.proposalStatus || "status not recorded"}</strong></p>}
+    <div className="analysis-top"><div><span className="field-label">Accepted classification</span><strong>{evidenceLabel(analysis.classification)}</strong></div><div><span className="field-label">Decision source</span><strong>{evidenceLabel(analysis.source)}</strong></div></div>
+    {analysis.proposedClassification && <p className={`proposal ${analysis.proposalStatus === "rejected" ? "proposal-rejected" : ""}`}><span>Model proposal </span><strong>{evidenceLabel(analysis.proposedClassification)}</strong> · {evidenceLabel(analysis.proposalStatus, "Status not recorded")}</p>}
     <div className="analysis-columns"><div><h4>Supporting evidence</h4>{analysis.supportingEvidence?.length ? <ul>{analysis.supportingEvidence.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="muted">No supporting purpose evidence recorded.</p>}</div>
-      <div><h4>Missing context</h4>{analysis.missingEvidence?.length ? <ul>{analysis.missingEvidence.map((item) => <li key={item}>{item}</li>)}</ul> : <p className="muted">No missing fields recorded.</p>}</div></div>
+      <div><h4>Missing context</h4>{analysis.missingEvidence?.length ? <ul>{analysis.missingEvidence.map((item) => <li key={item}>{evidenceLabel(item)}</li>)}</ul> : <p className="muted">No missing fields recorded.</p>}</div></div>
     {analysis.limitations?.length > 0 && <div className="limitations"><h4>Interpretation limitations</h4><ul>{analysis.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
   </div>;
 }
 
 
-function NewExperiment({ csrfToken, workerAvailable, llmAvailable, onCreated }) {
+function NewExperiment({ csrfToken, workerAvailable, llmAvailable, onCreated, onExpired }) {
   const [fixtures, setFixtures] = useState([]);
   const [fixtureError, setFixtureError] = useState("");
   const [fixtureId, setFixtureId] = useState("dynamic_panels");
@@ -266,17 +259,27 @@ function NewExperiment({ csrfToken, workerAvailable, llmAvailable, onCreated }) 
   const [aiModes, setAiModes] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [requestKey, setRequestKey] = useState("");
+  const [previousSubmission, setPreviousSubmission] = useState(null);
   const needsModel = strategy === "agent" || aiModes.length > 0;
+  const fixture = fixtures.find((item) => item.id === fixtureId);
   useEffect(() => {
     let active = true;
-    getFixtures().then((items) => { if (active) setFixtures(items); }).catch((reason) => { if (active) setFixtureError(reason.message); });
+    getFixtures().then((items) => {
+      if (active) {
+        setFixtures(items);
+        if (items.length) setFixtureId(items[0].id);
+      }
+    }).catch((reason) => {
+      if (!active) return;
+      if (reason.status === 401) onExpired();
+      else setFixtureError(reason.message);
+    });
     return () => { active = false; };
-  }, []);
+  }, [onExpired]);
   const toggleMode = (mode) => setAiModes((current) => current.includes(mode) ? current.filter((item) => item !== mode) : [...current, mode]);
   const submit = async (event) => {
     event.preventDefault();
-    if (submitting || !workerAvailable) return;
+    if (submitting || !workerAvailable || !fixture) return;
     setError("");
     setSubmitting(true);
     const body = {
@@ -287,16 +290,18 @@ function NewExperiment({ csrfToken, workerAvailable, llmAvailable, onCreated }) 
       max_findings: Number(maxFindings),
       max_browser_actions: Number(maxBrowserActions),
       max_llm_calls: needsModel ? Number(maxLlmCalls) : 0,
-      validation_enabled: validationEnabled,
+      validation_enabled: validationEnabled && fixture.validation_supported === true,
       ai_modes: aiModes
     };
     try {
-      const key = requestKey || crypto.randomUUID().replaceAll("-", "");
-      setRequestKey(key);
-      const result = await apiRequest("/api/v1/experiments", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken, "Idempotency-Key": key }, body: JSON.stringify(body) });
+      const payload = JSON.stringify(body);
+      const key = previousSubmission?.payload === payload ? previousSubmission.key : crypto.randomUUID().replaceAll("-", "");
+      setPreviousSubmission({ key, payload });
+      const result = await apiRequest("/api/v1/experiments", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken, "Idempotency-Key": key }, body: payload });
       onCreated(result.experiment_id);
     } catch (reason) {
-      setError(reason.message || "Experiment could not be submitted.");
+      if (reason.status === 401) onExpired();
+      else setError(reason.message || "Experiment could not be submitted.");
     } finally {
       setSubmitting(false);
     }
@@ -305,14 +310,14 @@ function NewExperiment({ csrfToken, workerAvailable, llmAvailable, onCreated }) 
     <PageHeading title="New experiment" description="Submit a bounded run against an approved local research fixture." back={{ href: "#/experiments", label: "Experiments" }} />
     <section className="content-section form-section">
       <form className="research-form" onSubmit={submit}>
-        <div className="scope-note"><span className="note-mark" aria-hidden="true">i</span> Targets are selected from the server-maintained loopback fixture list. Arbitrary URLs and browser commands are not accepted.</div>
+        <p className="form-context">Approved loopback fixture · 10 minute runtime limit · depth 2</p>
         {fixtureError && <p className="form-error" role="alert">Approved fixtures could not be loaded: {fixtureError}</p>}
-        <label className="form-field"><span>Research fixture</span><select value={fixtureId} onChange={(event) => setFixtureId(event.target.value)} disabled={!fixtures.length} required>
+        <div className="form-grid form-targets"><label className="form-field"><span>Research fixture</span><select value={fixtureId} onChange={(event) => { setFixtureId(event.target.value); setValidationEnabled(false); }} disabled={!fixtures.length} required>
           {fixtures.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
-        </select><small>{fixtures.find((item) => item.id === fixtureId)?.description || "Only server-approved controlled fixtures are available."}</small></label>
+        </select><small>{fixture?.description || "Only server-approved controlled fixtures are available."}</small></label>
         <label className="form-field"><span>Exploration strategy</span><select value={strategy} onChange={(event) => setStrategy(event.target.value)}>
           <option value="bfs">BFS (deterministic default)</option><option value="random">Random</option><option value="novelty">Novelty</option><option value="fp_guided">FP-Guided</option><option value="agent" disabled={!llmAvailable}>Qwen Exploration (optional)</option>
-        </select><small>Browser actions remain constrained by the existing crawler and fixture origin policy.</small></label>
+        </select><small>Browser actions follow the fixture origin policy.</small></label></div>
         <div className="form-grid">
           <label className="form-field"><span>Maximum states</span><input type="number" min="1" max="20" value={maxStates} onChange={(event) => setMaxStates(event.target.value)} required /></label>
           <label className="form-field"><span>Maximum expansions</span><input type="number" min="1" max="12" value={maxExpansions} onChange={(event) => setMaxExpansions(event.target.value)} required /></label>
@@ -326,7 +331,7 @@ function NewExperiment({ csrfToken, workerAvailable, llmAvailable, onCreated }) 
           {needsModel && <label className="form-field model-budget"><span>Maximum local model calls</span><input type="number" min="1" max="8" value={maxLlmCalls} onChange={(event) => setMaxLlmCalls(event.target.value)} required /><small>Qwen Exploration is selected above and uses the same global call budget.</small></label>}
         </fieldset>
         <fieldset className="form-fieldset"><legend>Deterministic validation</legend>
-          <label className="check-field"><input type="checkbox" checked={validationEnabled} onChange={(event) => setValidationEnabled(event.target.checked)} /><span>Request the existing full-path, prefix-only and no-action validation protocol</span></label>
+          <label className="check-field"><input type="checkbox" checked={validationEnabled} disabled={!fixture?.validation_supported} onChange={(event) => setValidationEnabled(event.target.checked)} /><span>Request the existing full-path, prefix-only and no-action validation protocol</span></label>
           <small>Validation is disabled by default. The validator decides eligibility and preserves incomplete or inconclusive outcomes.</small>
         </fieldset>
         {!workerAvailable && <p className="form-warning" role="status">The browser worker is not available. Start the local worker before submitting an experiment.</p>}
@@ -361,20 +366,20 @@ function Login({ onLogin, backendError }) {
     }
   };
   return <main className="login-shell"><section className="login-panel">
-    <a className="wordmark login-wordmark" href="#/overview" aria-label="pCrawler"><span className="wordmark-mark">p</span><span>pCrawler</span></a>
+    <a className="wordmark login-wordmark" href="#/overview" aria-label="pCrawler"><BrandMark /><span>pCrawler</span></a>
     <h1>Research workspace</h1><p>Sign in to access the private pCrawler platform.</p>
     {backendError && <p className="form-error" role="alert">Research API unavailable. Start the local backend and retry.</p>}
     <form className="research-form" onSubmit={submit}>
       <label className="form-field"><span>Username</span><input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required maxLength="120" /></label>
       <label className="form-field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength="1024" /></label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="primary-button" type="submit" disabled={busy || Boolean(backendError)}>{busy ? "Signing in…" : "Sign in"}</button>
+      {backendError ? <button className="secondary-button" type="button" onClick={() => window.location.reload()}>Retry connection</button> : <button className="primary-button" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>}
     </form>
   </section></main>;
 }
 
 
-function ExperimentDetail({ experiment, onCancel, canceling, cancelError }) {
+function ExperimentDetail({ experiment, onCancel, canceling, cancelError, sharedReports }) {
   if (!experiment) return <NotFound title="Experiment not found" />;
   const findings = (experiment.findings || []).map((finding) => ({ ...finding, experimentId: experiment.id, experimentIdentifier: experiment.runIdentifier }));
   return <>
@@ -388,16 +393,23 @@ function ExperimentDetail({ experiment, onCancel, canceling, cancelError }) {
         {experiment.status === "running" && <p className="muted">Running. Status and completed evidence refresh automatically.</p>}
         {experiment.canCancel && <button className="secondary-button" type="button" onClick={onCancel} disabled={canceling}>{canceling ? "Requesting cancellation…" : "Cancel experiment"}</button>}
         {cancelError && <p className="form-error" role="alert">{cancelError}</p>}
-        {experiment.reportPath && <a className="text-link" href={experiment.reportPath} download>Download research report</a>}
+        {safeReportHref(experiment.reportPath) && <a className="text-link" href={experiment.reportPath} download>Download research report</a>}
       </div>}
-      {experiment.errors.length > 0 && <div className="error-note"><strong>Recorded stage issue</strong><ul>{experiment.errors.map((error, index) => <li key={index}>{error}</li>)}</ul></div>}
+      {experiment.kind !== "live" && (
+        !safeReportHref(experiment.reportPath)
+          ? <p className="muted">No historical HTML report available for this experiment.</p>
+          : sharedReports?.has(experiment.reportPath)
+          ? <p><a className="text-link" href={experiment.reportPath} download>Download shared reference report</a><small className="cell-detail">This report is linked from multiple historical records. Its header identifies the run it documents.</small></p>
+          : <p><a className="text-link" href={experiment.reportPath} download>Download research report</a></p>
+      )}
+      {experiment.errors?.length > 0 && <div className="error-note"><strong>Recorded stage issue</strong><ul>{experiment.errors.map((error, index) => <li key={index}>{typeof error === "string" ? error : [error?.stage, error?.category].filter(Boolean).join(": ") || "Unspecified issue"}</li>)}</ul></div>}
     </section>
     <section className="detail-section"><div className="section-heading"><div><h2>Observations</h2><p>{experiment.apiObservationEvents ?? "Not recorded"} API observation events in the pipeline summary.</p></div></div>
       <ObservationList findings={findings} eventCount={experiment.apiObservationEvents} />
     </section>
     <section className="detail-section"><div className="section-heading"><div><h2>Research findings</h2><p>Observation records and validation evidence remain separate from purpose hypotheses.</p></div></div>
       {findings.length ? <div className="detail-findings">{findings.map((finding) => <article className="detail-finding" key={finding.findingId}>
-        <div className="finding-title"><div><span className="field-label">Stable finding identifier</span><code className="finding-id">{finding.findingId}</code></div><span className="category-pill category-newly_attributed_action">{observationLabel(finding.observationCategory)}</span></div>
+        <div className="finding-title"><div><span className="field-label">Stable finding identifier</span><FindingLink finding={finding} /></div><span className="category-pill category-newly_attributed_action">{observationLabel(finding.observationCategory)}</span></div>
         <div className="finding-structure"><div><h3>Behavior analysis</h3><AnalysisPanel analysis={finding.analysis} /></div><div><h3>Validation</h3><ValidationPanel validation={finding.validation} /></div></div>
         <p className="source-ref">Source reference: <code>{finding.sourceReference || "Not recorded"}</code></p>
       </article>)}</div> : <div className="empty-state">No findings were recorded for this run.</div>}
@@ -412,8 +424,8 @@ function FindingDetail({ finding }) {
   return <>
     <PageHeading title="Finding detail" description="A browser observation record, not a purpose determination." back={{ href: "#/findings", label: "Findings" }} />
     <SampleNotice label="Live platform findings and separately labeled historical examples" />
-    <section className="detail-section"><div className="section-heading"><div><h2>Observed browser API activity</h2><p className="run-id">{finding.findingId}</p></div><span className="category-pill">{observationLabel(finding.observationCategory)}</span></div>
-      <div className="summary-grid"><SummaryItem label="API method" value={finding.apiMethod} /><SummaryItem label="Event count" value={finding.eventCount ?? "Not recorded"} /><SummaryItem label="Interaction path" value={finding.interactionPath.length ? finding.interactionPath.join(" → ") : "Not recorded"} /><SummaryItem label="Callsite provenance" value={finding.provenance?.status === "measured" ? `${finding.provenance.kind}; ${finding.provenance.originRelationship}` : "Not recorded"} /><SummaryItem label="Source experiment" value={finding.experimentIdentifier} /><SummaryItem label="Source evidence" value={finding.sourceReference || "Not recorded"} /></div>
+    <section className="detail-section finding-overview"><div className="section-heading"><div><h2>Observed browser API activity</h2><p className="run-id">{finding.findingId}</p></div><span className="category-pill">{observationLabel(finding.observationCategory)}</span></div>
+      <div className="summary-grid"><SummaryItem label="API method" value={<ApiMethod method={finding.apiMethod} />} /><SummaryItem label="Event count" value={finding.eventCount ?? "Not recorded"} /><SummaryItem label="Interaction path" value={<InteractionPath steps={finding.interactionPath} />} /><SummaryItem label="Callsite provenance" value={finding.provenance?.status === "measured" ? `${evidenceLabel(finding.provenance.kind)}; ${evidenceLabel(finding.provenance.originRelationship)}` : "Not recorded"} /><SummaryItem label="Source experiment" value={<a className="text-link" href={`#/experiment/${encodeURIComponent(finding.experimentId)}`}>{finding.experimentIdentifier}</a>} /><SummaryItem label="Source evidence" value={finding.sourceReference || "Not recorded"} /></div>
     </section>
     <section className="detail-section"><h2>Behavior analysis</h2><AnalysisPanel analysis={finding.analysis} /></section>
     <section className="detail-section"><h2>Deterministic validation</h2><ValidationPanel validation={finding.validation} /></section>
@@ -453,6 +465,11 @@ export default function App() {
   const [canceling, setCanceling] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [logoutError, setLogoutError] = useState("");
+  const endSession = useCallback(() => {
+    setSession(null);
+    setData(null);
+    setAuthState("logged_out");
+  }, []);
   useEffect(() => {
     const updateRoute = () => setRoute(currentRoute());
     window.addEventListener("hashchange", updateRoute);
@@ -615,33 +632,32 @@ export default function App() {
   if (authState === "loading") return <main className="login-shell"><div className="loading-state" role="status">Connecting to the private research platform…</div></main>;
   if (authState !== "authenticated") return <Login onLogin={handleLogin} backendError={authState === "unavailable"} />;
   let content = <div className="loading-state" role="status">Loading research records…</div>;
-  if (loadError) content = <div className="empty-state" role="alert"><h2>Research data unavailable</h2><p>{loadError}</p><button className="secondary-button" onClick={async () => { setLoadError(""); try { setData(await loadResearchData()); } catch (error) { setLoadError(error.message || "Research data could not be loaded."); } }}>Retry</button></div>;
+  if (loadError) content = <div className="empty-state" role="alert"><h2>Research data unavailable</h2><p>{loadError}</p><button className="secondary-button" onClick={async () => { setLoadError(""); try { setData(await loadResearchData()); } catch (error) { if (error.status === 401) endSession(); else setLoadError(error.message || "Research data could not be loaded."); } }}>Retry</button></div>;
   else if (data) {
-    if (current.page === "overview") content = <Overview data={data} />;
+    if (current.page === "overview") content = <ResearchOverview data={data} ExperimentTable={ExperimentTable} />;
     else if (current.page === "experiments") content = <Experiments data={data} />;
-    else if (current.page === "new-experiment") content = <NewExperiment csrfToken={session?.csrf_token} workerAvailable={data.workerAvailable} llmAvailable={session?.llm_available} onCreated={(id) => { window.location.hash = `#/experiment/${encodeURIComponent(id)}`; }} />;
+    else if (current.page === "new-experiment") content = <NewExperiment csrfToken={session?.csrf_token} workerAvailable={data.workerAvailable} llmAvailable={session?.llm_available} onExpired={endSession} onCreated={(id) => { window.location.hash = `#/experiment/${encodeURIComponent(id)}`; }} />;
     else if (current.page === "findings") content = <Findings data={data} />;
     else if (current.page === "reports") content = <Reports data={data} />;
-    else if (current.page === "experiment") content = detailLoading ? <div className="loading-state" role="status">Loading experiment details…</div> : detailError ? <div className="empty-state" role="alert">{detailError}</div> : <ExperimentDetail experiment={detail} onCancel={cancelExperiment} canceling={canceling} cancelError={cancelError} />;
+    else if (current.page === "experiment") content = detailLoading ? <div className="loading-state" role="status">Loading experiment details…</div> : detailError ? <div className="empty-state" role="alert">{detailError}</div> : <ExperimentDetail experiment={detail} onCancel={cancelExperiment} canceling={canceling} cancelError={cancelError} sharedReports={sharedReportPaths(data.experiments)} />;
     else if (current.page === "finding") content = <FindingDetail finding={getFinding(data, current.id)} />;
     else content = <NotFound />;
   }
   if (current.page === "experiment" && detail) title = "Experiments";
   if (current.page === "finding" && data && getFinding(data, current.id)) title = "Findings";
   return <div className="app-shell">
+    <a className="skip-link" href="#workspace-content" onClick={(event) => { event.preventDefault(); document.getElementById("workspace-content").focus(); }}>Skip to content</a>
     <aside className="sidebar">
-      <a className="wordmark" href="#/overview" aria-label="pCrawler overview"><span className="wordmark-mark">p</span><span>pCrawler</span></a>
-      <div className="workspace-label">RESEARCH WORKSPACE</div>
+      <a className="wordmark" href="#/overview" aria-label="pCrawler overview"><BrandMark /><span>pCrawler</span></a>
       <nav aria-label="Primary navigation" className="primary-nav">
-        {navigation.map((item) => <a key={item.path} className={`nav-link ${activePage === item.path.slice(1) ? "active" : ""}`} href={`#${item.path}`} aria-current={activePage === item.path.slice(1) ? "page" : undefined}>{item.label}</a>)}
+        {navigation.map((item) => <a key={item.path} className={`nav-link ${activePage === item.path.slice(1) ? "active" : ""}`} href={`#${item.path}`} aria-current={activePage === item.path.slice(1) ? "page" : undefined}><Icon name={item.icon} /><span>{item.label}</span></a>)}
       </nav>
-      <div className="sidebar-footer"><span className="sidebar-rule" />Private controlled research<span>Shared team workspace</span></div>
+      <div className="sidebar-footer"><Icon name="database" /><div><strong>Research workspace</strong><span>Controlled environment</span></div></div>
     </aside>
     <div className="main-shell">
-      <header className="topbar"><span>{title}</span><div className="account-controls"><span className="topbar-status"><span className="status-dot" />{session?.user?.username || "Researcher"}</span><button className="logout-button" onClick={logout}>Sign out</button></div></header>
+      <header className="topbar"><div className="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{title}</strong></div><div className="account-controls"><span className="topbar-status"><span className="status-dot" />Local research</span><details className="account-menu" onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary").focus(); } }}><summary aria-label="Account menu"><span>{session?.user?.username || "Account"}</span><Icon name="chevron" /></summary><div className="account-popup"><span>{session?.user?.role || "Signed in"}</span><button className="logout-button" onClick={logout}>Sign out</button></div></details></div></header>
       {logoutError && <p className="form-error global-error" role="alert">{logoutError}</p>}
-      <main className="main-content">{content}</main>
-      <footer className="page-footer">pCrawler · Interaction-aware browser API research</footer>
+      <main className="main-content" id="workspace-content" tabIndex={-1}>{content}</main>
     </div>
   </div>;
 }

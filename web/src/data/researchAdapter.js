@@ -25,7 +25,7 @@ export async function loadResearchData() {
   const experiments = (experimentsResult.experiments || []).map((item) => ({
     ...item,
     findings: [],
-    findingCount: Number.isFinite(item.findingCount) ? item.findingCount : 0,
+    findingCount: Number.isInteger(item.findingCount) && item.findingCount >= 0 ? item.findingCount : null,
     targetFixture: item.targetFixtureLabel || item.targetFixture || null,
     reportPath: item.reportPath || null,
     errors: Array.isArray(item.errors) ? item.errors : [],

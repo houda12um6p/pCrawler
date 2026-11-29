@@ -106,4 +106,6 @@ npm run check:examples
 npm run build
 ```
 
+The historical-example check (`npm run check:examples`) compares the reviewed examples with their original records. It requires the corresponding local evidence under Git-ignored `data/raw/`, which a fresh clone does not contain. The frontend build and the backend, job, and authentication checks above do not require that historical evidence.
+
 The local app is not a production hosting configuration. See [the web platform security review](web_platform_security_review.md) before changing its scope.

@@ -66,10 +66,10 @@ Use the `pipeline_report.json` path printed by the CLI:
 ```bash
 ./.venv/bin/python scripts/generate_research_report.py \
   --input data/raw/<run-id>/pipeline_report.json \
-  --output data/reports/<run-id>.html
+  --output data/raw/<run-id>/report.html
 ```
 
-The report generator refuses to overwrite an existing file, escapes dynamic content, removes URL query strings, and does not load external resources. Phase 30 examples are in `data/reports/phase30_20261128/`: completed controlled validation, Qwen fallback, incomplete exploration, and a clean-environment reproduction.
+The report generator refuses to overwrite an existing file, escapes dynamic content, removes URL query strings, and does not load external resources. Reviewed, tracked Phase 30 HTML examples are in `data/reports/phase30_20261128/`: completed controlled validation, Qwen fallback, incomplete exploration, and a clean-environment reproduction.
 
 ## Optional local Qwen
 
@@ -94,6 +94,6 @@ Qwen output is a proposal. Existing contracts and deterministic fallback behavio
 
 ## Outputs and shutdown
 
-Pipeline artifacts are written into a new `data/raw/<run-id>/` directory. Evaluation artifacts remain under `data/raw/research_evaluation/`. Generated HTML belongs under `data/reports/`. These directories are ignored by Git.
+Pipeline artifacts are written into a new `data/raw/<run-id>/` directory. Evaluation artifacts remain under `data/raw/research_evaluation/`. Keep newly generated HTML in its run directory under `data/raw/`, which Git ignores. The reviewed HTML examples under `data/reports/phase30_20261128/` are tracked.
 
 Stop the local fixture with Ctrl-C. Playwright contexts are closed by their owning crawler/validator processes when they exit normally or are interrupted. The CLI terminates only subprocesses it started; it does not stop Ollama or other services.

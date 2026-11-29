@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="239" viewBox="0 0 900 239" role="img" aria-labelledby="title">
+  <title id="title">Matched BFS and Qwen exploration</title>
+  <style>
+  text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; fill: #192c43; }
+  .head { font-size: 19px; font-weight: bold; }
+  .value { font-weight: bold; }
+  .rule { stroke: #a5b0ba; stroke-width: 1.2; }
+  .axis { stroke: #405367; stroke-width: 1.5; }
+  .bar { fill: #405367; }
+  .track { fill: #eef2f5; }
+  .outline { fill: #eef2f5; stroke: #405367; stroke-width: 1.5; }
+</style>
+  <rect width="900" height="239" fill="white" />
+  <text x="22" y="34" text-anchor="start" class="head">A  Target discovery</text>
+  <text x="22" y="69" text-anchor="start" class="">BFS</text>
+  <rect x="100" y="54" width="251" height="19" class="track" />
+  <rect x="100" y="54" width="50.2000" height="19" class="bar" />
+  <text x="361" y="69" text-anchor="start" class="value">1/5</text>
+  <text x="22" y="102" text-anchor="start" class="">Qwen</text>
+  <rect x="100" y="87" width="251" height="19" class="track" />
+  <rect x="100" y="87" width="50.2000" height="19" class="bar" />
+  <text x="361" y="102" text-anchor="start" class="value">1/5</text>
+  <line x1="100" y1="51" x2="100" y2="121" class="axis" />
+  <line x1="100" y1="121" x2="351" y2="121" class="axis" />
+  <text x="100" y="143" text-anchor="middle" class="">0</text>
+  <text x="351" y="143" text-anchor="middle" class="">5</text>
+  <line x1="449" y1="20" x2="449" y2="211" class="rule" />
+  <text x="475" y="34" text-anchor="start" class="head">B  Manifest wall time</text>
+  <text x="475" y="69" text-anchor="start" class="">BFS</text>
+  <rect x="550" y="54" width="246" height="19" class="track" />
+  <rect x="550" y="54" width="34.5150" height="19" class="bar" />
+  <text x="806" y="69" text-anchor="start" class="value">7.02 s</text>
+  <text x="475" y="102" text-anchor="start" class="">Qwen</text>
+  <rect x="550" y="87" width="246" height="19" class="track" />
+  <rect x="550" y="87" width="244.2155" height="19" class="bar" />
+  <text x="806" y="102" text-anchor="start" class="value">49.64 s</text>
+  <line x1="550" y1="51" x2="550" y2="121" class="axis" />
+  <line x1="550" y1="121" x2="796" y2="121" class="axis" />
+  <text x="550" y="143" text-anchor="middle" class="">0</text>
+  <text x="796" y="143" text-anchor="middle" class="">50 s</text>
+  <text x="22" y="178" text-anchor="start" class="">BFS: Catalog getImageData</text>
+  <text x="22" y="204" text-anchor="start" class="">Qwen: Studio toDataURL</text>
+</svg>

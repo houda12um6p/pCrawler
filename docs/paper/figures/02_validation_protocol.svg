@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="651" viewBox="0 0 900 651" role="img" aria-labelledby="title description">
+<title id="title">Controlled three-condition validation protocol</title>
+<desc id="description">Each repetition uses three fresh browser contexts. The table separates exact target API positives from condition completion for three research-store targets.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#192c43"/></marker>
+  <marker id="optional-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#476660"/></marker>
+</defs>
+<style>
+  text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; fill: #192c43; }
+  .head { font-size: 19px; font-weight: 700; }
+  .small { font-size: 16px; }
+  .box { fill: white; stroke: #a5b0ba; stroke-width: 1.5; }
+  .highlight { fill: #eef2f5; stroke: #405367; stroke-width: 1.5; }
+  .proposal { fill: white; stroke: #476660; stroke-width: 1.6; stroke-dasharray: 7 4; }
+  .control, .evidence, .optional, .rule, .boundary { fill: none; stroke: #192c43; stroke-width: 2; }
+  .evidence { stroke: #405367; stroke-dasharray: 2 4; stroke-linecap: round; }
+  .optional { stroke: #476660; stroke-dasharray: 8 5; }
+  .rule { stroke: #a5b0ba; stroke-width: 1; }
+  .boundary { stroke: #405367; stroke-dasharray: 5 4; stroke-width: 1.5; }
+  .window { fill: #eef2f5; stroke: #405367; stroke-width: 1.5; }
+  .event { fill: #192c43; }
+</style>
+<rect width="900" height="651" fill="white"/>
+<rect x="26" y="25" width="848" height="66" class="box"/>
+<text x="41" y="49" class="head" text-anchor="start">One eligible API and interaction path</text>
+<text x="41" y="73" class="" text-anchor="start">Repeat all three conditions five times per standard procedure.</text>
+<path fill="none" d="M70 91 V341" class="control"/>
+<text x="88" y="127" class="head" text-anchor="start">Condition</text>
+<text x="227" y="127" class="head" text-anchor="start">Fresh context per condition</text>
+<text x="599" y="127" class="head" text-anchor="start">Exact target API match</text>
+<path fill="none" d="M26 139 H874" class="rule"/>
+<text x="88" y="183" class="head" text-anchor="start">Full path</text>
+<path fill="none" d="M70 189 H82" class="control" marker-end="url(#arrow)"/>
+<rect x="217" y="153" width="309" height="64" class="box"/>
+<text x="231" y="177" class="" text-anchor="start">Open fixture</text>
+<text x="231" y="199" class="" text-anchor="start">Replay prefix, then final action</text>
+<path fill="none" d="M526 185 H568" class="control" marker-end="url(#arrow)"/>
+<rect x="568" y="153" width="306" height="64" class="window"/>
+<text x="583" y="177" class="" text-anchor="start">Final-action event window</text>
+<text x="583" y="199" class="" text-anchor="start">Same-document events</text>
+<text x="88" y="259" class="head" text-anchor="start">Prefix only</text>
+<path fill="none" d="M70 265 H82" class="control" marker-end="url(#arrow)"/>
+<rect x="217" y="229" width="309" height="64" class="box"/>
+<text x="231" y="253" class="" text-anchor="start">Open fixture</text>
+<text x="231" y="275" class="" text-anchor="start">Replay prefix; omit final action</text>
+<path fill="none" d="M526 261 H568" class="control" marker-end="url(#arrow)"/>
+<rect x="568" y="229" width="306" height="64" class="window"/>
+<text x="583" y="253" class="" text-anchor="start">After prefix replay</text>
+<text x="583" y="275" class="" text-anchor="start">Observe a 200 ms idle interval</text>
+<text x="88" y="335" class="head" text-anchor="start">No action</text>
+<path fill="none" d="M70 341 H82" class="control" marker-end="url(#arrow)"/>
+<rect x="217" y="305" width="309" height="64" class="box"/>
+<text x="231" y="329" class="" text-anchor="start">Open fixture</text>
+<text x="231" y="351" class="" text-anchor="start">Replay no interactions</text>
+<path fill="none" d="M526 337 H568" class="control" marker-end="url(#arrow)"/>
+<rect x="568" y="305" width="306" height="64" class="window"/>
+<text x="583" y="329" class="" text-anchor="start">Initial load plus idle observation</text>
+<text x="583" y="351" class="" text-anchor="start">Idle: 200 ms x path length</text>
+<text x="26" y="413" class="head" text-anchor="start">Research-store target-positive conditions</text>
+<text x="874" y="413" class="small" text-anchor="end">Positive / complete</text>
+<path fill="none" d="M26 429 H874" class="rule"/>
+<text x="26" y="455" class="head" text-anchor="start">Distinct API / path target</text>
+<text x="420" y="455" class="head" text-anchor="middle">Full path</text>
+<text x="535" y="455" class="head" text-anchor="middle">Prefix only</text>
+<text x="650" y="455" class="head" text-anchor="middle">No action</text>
+<text x="870" y="455" class="head" text-anchor="end">Completed</text>
+<path fill="none" d="M26 467 H874" class="rule"/>
+<text x="26" y="487" class="" text-anchor="start">Product comparison / toDataURL</text>
+<text x="420" y="487" class="" text-anchor="middle">5/5</text>
+<text x="535" y="487" class="" text-anchor="middle">0/5</text>
+<text x="650" y="487" class="" text-anchor="middle">0/5</text>
+<text x="870" y="487" class="" text-anchor="end">15/15</text>
+<path fill="none" d="M26 502 H874" class="rule"/>
+<text x="26" y="522" class="" text-anchor="start">Gallery drawing / getImageData</text>
+<text x="420" y="522" class="" text-anchor="middle">5/5</text>
+<text x="535" y="522" class="" text-anchor="middle">0/5</text>
+<text x="650" y="522" class="" text-anchor="middle">0/5</text>
+<text x="870" y="522" class="" text-anchor="end">15/15</text>
+<path fill="none" d="M26 537 H874" class="rule"/>
+<text x="26" y="557" class="" text-anchor="start">Product viewer / getParameter</text>
+<text x="420" y="557" class="" text-anchor="middle">5/5</text>
+<text x="535" y="557" class="" text-anchor="middle">0/5</text>
+<text x="650" y="557" class="" text-anchor="middle">0/5</text>
+<text x="870" y="557" class="" text-anchor="end">15/15</text>
+<path fill="none" d="M26 574 H874" class="rule"/>
+<text x="26" y="603" class="head" text-anchor="start">3 procedures   |   15 complete repetitions   |   45 completed individual conditions</text>
+<text x="26" y="631" class="small" text-anchor="start">Assessment: reproducible action association under controlled replay.</text>
+</svg>

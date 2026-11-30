@@ -18,8 +18,6 @@ htmlcov/
 *.key
 *.p12
 *.pfx
-secrets/
-backups/
 id_rsa
 id_ed25519
 

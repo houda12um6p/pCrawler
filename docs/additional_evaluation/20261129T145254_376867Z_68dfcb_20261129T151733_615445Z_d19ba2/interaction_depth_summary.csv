@@ -1,0 +1,7 @@
+split,configuration,planned,completed,failed,pending,completed_target_hits,completed_target_opportunities,completed_target_recall,available_artifact_hits,measured_artifacts,missing_outcomes,target_recall_mean,target_recall_sd,elapsed_seconds_mean,elapsed_seconds_sd,actual_browser_actions_mean,actual_browser_actions_sd,expansions_mean,expansions_sd
+development,A0,9,0,0,9,,,,,0,9,,,,,,,,
+development,A1,9,0,0,9,,,,,0,9,,,,,,,,
+development,A2,9,0,0,9,,,,,0,9,,,,,,,,
+held_out,A0,21,0,0,21,,,,,0,21,,,,,,,,
+held_out,A1,21,0,0,21,,,,,0,21,,,,,,,,
+held_out,A2,21,0,0,21,,,,,0,21,,,,,,,,

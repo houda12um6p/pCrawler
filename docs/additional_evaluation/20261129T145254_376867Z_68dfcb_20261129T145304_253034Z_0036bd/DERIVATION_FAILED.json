@@ -1,0 +1,5 @@
+{
+  "status": "failed_derivation",
+  "reason": "Initial reporting.py contained an unterminated string; figures and CSVs created before failure remain preserved",
+  "experimental_outputs_changed": false
+}

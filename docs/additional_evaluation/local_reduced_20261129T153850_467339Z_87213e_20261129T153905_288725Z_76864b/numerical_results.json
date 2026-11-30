@@ -1,0 +1,222 @@
+{
+  "session": "data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e",
+  "jobs_planned": 137,
+  "latest_status_counts": {
+    "pending": 137
+  },
+  "A": [
+    {
+      "split": "held_out",
+      "configuration": "A0",
+      "planned": 7,
+      "completed": 0,
+      "failed": 0,
+      "pending": 7,
+      "completed_target_hits": null,
+      "completed_target_opportunities": null,
+      "completed_target_recall": null,
+      "available_artifact_hits": null,
+      "measured_artifacts": 0,
+      "missing_outcomes": 7,
+      "target_recall_mean": null,
+      "target_recall_sd": null,
+      "elapsed_seconds_mean": null,
+      "elapsed_seconds_sd": null,
+      "actual_browser_actions_mean": null,
+      "actual_browser_actions_sd": null,
+      "expansions_mean": null,
+      "expansions_sd": null
+    },
+    {
+      "split": "held_out",
+      "configuration": "A1",
+      "planned": 7,
+      "completed": 0,
+      "failed": 0,
+      "pending": 7,
+      "completed_target_hits": null,
+      "completed_target_opportunities": null,
+      "completed_target_recall": null,
+      "available_artifact_hits": null,
+      "measured_artifacts": 0,
+      "missing_outcomes": 7,
+      "target_recall_mean": null,
+      "target_recall_sd": null,
+      "elapsed_seconds_mean": null,
+      "elapsed_seconds_sd": null,
+      "actual_browser_actions_mean": null,
+      "actual_browser_actions_sd": null,
+      "expansions_mean": null,
+      "expansions_sd": null
+    },
+    {
+      "split": "held_out",
+      "configuration": "A2",
+      "planned": 7,
+      "completed": 0,
+      "failed": 0,
+      "pending": 7,
+      "completed_target_hits": null,
+      "completed_target_opportunities": null,
+      "completed_target_recall": null,
+      "available_artifact_hits": null,
+      "measured_artifacts": 0,
+      "missing_outcomes": 7,
+      "target_recall_mean": null,
+      "target_recall_sd": null,
+      "elapsed_seconds_mean": null,
+      "elapsed_seconds_sd": null,
+      "actual_browser_actions_mean": null,
+      "actual_browser_actions_sd": null,
+      "expansions_mean": null,
+      "expansions_sd": null
+    }
+  ],
+  "B": [
+    {
+      "method": "B0",
+      "registered": 16,
+      "observed_cases": 0,
+      "pending_or_missing": 16,
+      "tp": null,
+      "fp": null,
+      "tn": null,
+      "fn": null,
+      "eligible": 0,
+      "conclusive": 0,
+      "unresolved": 0,
+      "outside_binary": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "false_positive_rate": null,
+      "coverage": null,
+      "inconclusive_rate": null,
+      "unsupported_rate": null
+    },
+    {
+      "method": "B1",
+      "registered": 16,
+      "observed_cases": 0,
+      "pending_or_missing": 16,
+      "tp": null,
+      "fp": null,
+      "tn": null,
+      "fn": null,
+      "eligible": 0,
+      "conclusive": 0,
+      "unresolved": 0,
+      "outside_binary": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "false_positive_rate": null,
+      "coverage": null,
+      "inconclusive_rate": null,
+      "unsupported_rate": null
+    },
+    {
+      "method": "B2",
+      "registered": 16,
+      "observed_cases": 0,
+      "pending_or_missing": 16,
+      "tp": null,
+      "fp": null,
+      "tn": null,
+      "fn": null,
+      "eligible": 0,
+      "conclusive": 0,
+      "unresolved": 0,
+      "outside_binary": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "false_positive_rate": null,
+      "coverage": null,
+      "inconclusive_rate": null,
+      "unsupported_rate": null
+    }
+  ],
+  "C": [],
+  "D_measured_runs": 0,
+  "D_auc_by_strategy": [
+    {
+      "strategy": "agent",
+      "attempts": 6,
+      "measured": 0,
+      "missing": 6,
+      "mean": null,
+      "sd": null
+    },
+    {
+      "strategy": "bfs",
+      "attempts": 6,
+      "measured": 0,
+      "missing": 6,
+      "mean": null,
+      "sd": null
+    },
+    {
+      "strategy": "fp_guided",
+      "attempts": 6,
+      "measured": 0,
+      "missing": 6,
+      "mean": null,
+      "sd": null
+    },
+    {
+      "strategy": "novelty",
+      "attempts": 6,
+      "measured": 0,
+      "missing": 6,
+      "mean": null,
+      "sd": null
+    },
+    {
+      "strategy": "random",
+      "attempts": 6,
+      "measured": 0,
+      "missing": 6,
+      "mean": null,
+      "sd": null
+    }
+  ],
+  "E": [
+    {
+      "configuration": "E0",
+      "planned": 2,
+      "measured": 0,
+      "completed": null,
+      "strict_success": null
+    },
+    {
+      "configuration": "E1",
+      "planned": 0,
+      "measured": 0,
+      "completed": null,
+      "strict_success": null
+    },
+    {
+      "configuration": "E2",
+      "planned": 2,
+      "measured": 0,
+      "completed": null,
+      "strict_success": null
+    },
+    {
+      "configuration": "E3",
+      "planned": 2,
+      "measured": 0,
+      "completed": null,
+      "strict_success": null
+    }
+  ],
+  "integrity": {
+    "checked_files": 187,
+    "changed_or_missing": [],
+    "unchanged": true,
+    "git_attestation": "unavailable: exported workspace contains no .git"
+  },
+  "elapsed_recorded_attempt_seconds": 0,
+  "failed_attempts": []
+}

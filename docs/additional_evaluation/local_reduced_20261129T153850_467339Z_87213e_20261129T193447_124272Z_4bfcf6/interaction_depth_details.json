@@ -1,0 +1,653 @@
+[
+  {
+    "job_id": "0000_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0000_A_crawl/20261129T192531_631782Z_d0aff2/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 3,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openGallery",
+            "openDrawingDemo"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openProducts",
+            "openComparison"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "WebGLRenderingContext.prototype.getParameter",
+          "path": [
+            "openProducts",
+            "openViewer",
+            "activateViewer"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0001_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0001_A_crawl/20261129T192532_880953Z_5c651b/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 3,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openGallery",
+            "openDrawingDemo"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openProducts",
+            "openComparison"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "WebGLRenderingContext.prototype.getParameter",
+          "path": [
+            "openProducts",
+            "openViewer",
+            "activateViewer"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0002_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0002_A_crawl/20261129T192536_530437Z_7b11c3/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 3,
+      "matched_targets": 3,
+      "target_recall": 1.0,
+      "missed_targets": [],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 3,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0003_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0003_A_crawl/20261129T192551_530319Z_9bdc2a/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 5,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openCatalog"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openCatalog",
+            "openCatalogComparison",
+            "generateCatalogResult"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openHelp",
+            "openHelpFaq",
+            "runHelpDiagnostics"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openStudio"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "WebGLRenderingContext.prototype.getParameter",
+          "path": [
+            "openStudio",
+            "openStudioEditor",
+            "exportStudio"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0004_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0004_A_crawl/20261129T192552_589864Z_564fe8/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 5,
+      "matched_targets": 2,
+      "target_recall": 0.4,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openCatalog",
+            "openCatalogComparison",
+            "generateCatalogResult"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openHelp",
+            "openHelpFaq",
+            "runHelpDiagnostics"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "WebGLRenderingContext.prototype.getParameter",
+          "path": [
+            "openStudio",
+            "openStudioEditor",
+            "exportStudio"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 2,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0005_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0005_A_crawl/20261129T192557_136030Z_a4aabb/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 5,
+      "matched_targets": 2,
+      "target_recall": 0.4,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openCatalog",
+            "openCatalogComparison",
+            "generateCatalogResult"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openHelp",
+            "openHelpFaq",
+            "runHelpDiagnostics"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "WebGLRenderingContext.prototype.getParameter",
+          "path": [
+            "openStudio",
+            "openStudioEditor",
+            "exportStudio"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 2,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0006_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0006_A_crawl/20261129T192613_975864Z_020caa/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "browseProducts",
+            "compareProducts"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0007_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0007_A_crawl/20261129T192614_977083Z_c150d2/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "browseProducts",
+            "compareProducts"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0008_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0008_A_crawl/20261129T192618_635602Z_4f0bb2/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 1,
+      "target_recall": 1.0,
+      "missed_targets": [],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 1,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0009_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0009_A_crawl/20261129T192627_869217Z_a0ee52/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "runOverlayCanvas"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0010_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0010_A_crawl/20261129T192628_919605Z_385919/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "runOverlayCanvas"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0011_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0011_A_crawl/20261129T192630_848724Z_16f5b3/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "runOverlayCanvas"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "button-name:Dismiss Welcome Dialog",
+            "runOverlayCanvas"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "distinct_api_paths_observed": 1,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0012_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0012_A_crawl/20261129T192636_216845Z_5f606b/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "link:{\"name\":\"Open Navigation Observation\",\"url\":\"http://127.0.0.1:8000/validator-navigation/observed\"}"
+          ],
+          "context": "navigation_load"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0013_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0013_A_crawl/20261129T192637_166103Z_5bdf7b/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 1,
+      "target_recall": 1.0,
+      "missed_targets": [],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 1,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0014_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0014_A_crawl/20261129T192639_020229Z_7879a7/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 1,
+      "target_recall": 1.0,
+      "missed_targets": [],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 1,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0015_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0015_A_crawl/20261129T192640_889597Z_919ae3/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openProduct",
+            "openCompare"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0016_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0016_A_crawl/20261129T192641_892060Z_bdd2c0/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openProduct",
+            "openCompare"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0017_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0017_A_crawl/20261129T192643_719362Z_10804f/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 1,
+      "matched_targets": 1,
+      "target_recall": 1.0,
+      "missed_targets": [],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 1,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0018_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0018_A_crawl/20261129T192646_658330Z_253644/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 2,
+      "matched_targets": 0,
+      "target_recall": 0.0,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openPanel",
+            "openAnalysis"
+          ],
+          "context": "action_associated"
+        },
+        {
+          "api": "HTMLCanvasElement.prototype.toDataURL",
+          "path": [
+            "openPanel"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 0,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0019_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0019_A_crawl/20261129T192647_652060Z_a83c1c/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 2,
+      "matched_targets": 1,
+      "target_recall": 0.5,
+      "missed_targets": [
+        {
+          "api": "CanvasRenderingContext2D.prototype.getImageData",
+          "path": [
+            "openPanel",
+            "openAnalysis"
+          ],
+          "context": "action_associated"
+        }
+      ],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 1,
+      "duplicate_api_events": 0
+    }
+  },
+  {
+    "job_id": "0020_A_crawl",
+    "canonical_score": {
+      "artifact": "/Users/mac/Downloads/pCrawler (1)/data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0020_A_crawl/20261129T192649_503692Z_a28958/crawl.json",
+      "status": "completed",
+      "artifact_available": true,
+      "artifact_parseable": true,
+      "scoring_status": "completed",
+      "total_wall_seconds": 0,
+      "browser_actions_including_validation": 0,
+      "expected_targets": 2,
+      "matched_targets": 2,
+      "target_recall": 1.0,
+      "missed_targets": [],
+      "unexpected_observed_api_paths": [],
+      "distinct_api_paths_observed": 2,
+      "duplicate_api_events": 0
+    }
+  }
+]

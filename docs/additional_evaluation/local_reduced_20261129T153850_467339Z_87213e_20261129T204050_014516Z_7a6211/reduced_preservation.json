@@ -1,0 +1,15 @@
+{
+  "frozen": {
+    "checked_files": 187,
+    "changed_or_missing": [],
+    "unchanged": true,
+    "git_attestation": "unavailable: exported workspace contains no .git"
+  },
+  "previous_artifacts": {
+    "checked_files": 814,
+    "changed_or_missing": [],
+    "unchanged": true
+  },
+  "protocol_sha256": "50a8cb7951a1894adf3186918b77bdc2866d323b8734fc27e2521c9ceb96e03c",
+  "planned_runs_sha256": "7159110978a7bf9362eaed0031327e8a6ca43f336e481aca36689e109ca9f55b"
+}

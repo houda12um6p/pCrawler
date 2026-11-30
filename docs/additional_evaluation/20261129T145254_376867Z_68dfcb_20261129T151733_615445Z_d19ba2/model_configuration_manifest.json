@@ -1,0 +1,9 @@
+{
+  "selected_tags": [],
+  "selection_rationale": "Prefer already installed larger Qwen2.5 instruction model on the same endpoint; no held-out-label selection, no automatic download, no remote API",
+  "status": "blocked: no installed tags discovered",
+  "remote_inference": false,
+  "automatic_downloads": false,
+  "structured_output": "No server-enforced response_format in frozen runtime; plain JSON contract checked after response",
+  "qwen_flags": "Enable configured model; no family enforcement in runtime"
+}

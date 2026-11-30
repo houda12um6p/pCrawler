@@ -1,0 +1,303 @@
+{
+  "version": "1.0",
+  "frozen_before_browser_execution": true,
+  "binary_task": "Does the final interaction cause this API invocation? Purpose is not a label.",
+  "scenarios": [
+    {
+      "scenario_id": "panel",
+      "route": "/attribution",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "openPanel"
+      ],
+      "actual_final_responsibility": true,
+      "intended_trigger": "openPanel",
+      "type": "final action",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/attribution.html"
+    },
+    {
+      "scenario_id": "ancestor_details",
+      "route": "/attribution",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "openPanel",
+        "openDetails"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": "openPanel",
+      "type": "ancestor action",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/attribution.html"
+    },
+    {
+      "scenario_id": "ancestor_analysis",
+      "route": "/attribution",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "openPanel",
+        "openAnalysis"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": "openPanel",
+      "type": "ancestor action",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/attribution.html"
+    },
+    {
+      "scenario_id": "analysis",
+      "route": "/attribution",
+      "api": "CanvasRenderingContext2D.prototype.getImageData",
+      "path": [
+        "openPanel",
+        "openAnalysis"
+      ],
+      "actual_final_responsibility": true,
+      "intended_trigger": "openAnalysis",
+      "type": "final action",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/attribution.html"
+    },
+    {
+      "scenario_id": "details_negative",
+      "route": "/attribution",
+      "api": "CanvasRenderingContext2D.prototype.getImageData",
+      "path": [
+        "openPanel",
+        "openDetails"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": null,
+      "type": "negative control",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/attribution.html"
+    },
+    {
+      "scenario_id": "initial_only",
+      "route": "/validator-portability",
+      "api": "CanvasRenderingContext2D.prototype.getImageData",
+      "path": [],
+      "actual_final_responsibility": null,
+      "intended_trigger": "initial_load",
+      "type": "initial load",
+      "initial_load": true,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": false,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/validator_portability.html"
+    },
+    {
+      "scenario_id": "initial_carried",
+      "route": "/validator-portability",
+      "api": "CanvasRenderingContext2D.prototype.getImageData",
+      "path": [
+        "openValidatorPanel"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": "initial_load",
+      "type": "initial load carried forward",
+      "initial_load": true,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/validator_portability.html"
+    },
+    {
+      "scenario_id": "portability_final",
+      "route": "/validator-portability",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "openValidatorPanel",
+        "runValidatorCanvas"
+      ],
+      "actual_final_responsibility": true,
+      "intended_trigger": "runValidatorCanvas",
+      "type": "final action",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/validator_portability.html"
+    },
+    {
+      "scenario_id": "benign_graphics",
+      "route": "/research-store",
+      "api": "CanvasRenderingContext2D.prototype.getImageData",
+      "path": [
+        "openGallery",
+        "openDrawingDemo"
+      ],
+      "actual_final_responsibility": true,
+      "intended_trigger": "openDrawingDemo",
+      "type": "benign graphics",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/research_store.html"
+    },
+    {
+      "scenario_id": "support_negative",
+      "route": "/research-store",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "openSupport",
+        "openFaq"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": null,
+      "type": "negative control",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/research_store.html"
+    },
+    {
+      "scenario_id": "equivalent_revisit",
+      "route": "/research-store",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "openProducts",
+        "productsBackHome",
+        "openProducts"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": null,
+      "type": "repeated equivalent state",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/research_store.html"
+    },
+    {
+      "scenario_id": "navigation",
+      "route": "/validator-navigation",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "link:{\"name\":\"Open Navigation Observation\",\"url\":\"http://127.0.0.1:8000/validator-navigation/observed\"}"
+      ],
+      "actual_final_responsibility": null,
+      "intended_trigger": "destination_load",
+      "type": "navigation load",
+      "initial_load": false,
+      "navigation_load": true,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": false,
+      "source": "frozen fixture source",
+      "source_reference": "fixtures/templates/validator_navigation.html"
+    },
+    {
+      "scenario_id": "delayed_final",
+      "route": "/supplementary/delayed",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "trigger"
+      ],
+      "actual_final_responsibility": true,
+      "intended_trigger": "trigger",
+      "type": "delayed 100 ms",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "supplementary constructed scenario",
+      "source_reference": "experiments/additional_evaluation/supplementary_fixtures.py"
+    },
+    {
+      "scenario_id": "delayed_ancestor",
+      "route": "/supplementary/delayed",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "trigger",
+        "noop"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": "trigger",
+      "type": "ancestor delayed 100 ms",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "supplementary constructed scenario",
+      "source_reference": "experiments/additional_evaluation/supplementary_fixtures.py"
+    },
+    {
+      "scenario_id": "periodic",
+      "route": "/supplementary/periodic",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "noop"
+      ],
+      "actual_final_responsibility": false,
+      "intended_trigger": "timer",
+      "type": "periodic background",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": false,
+      "replay_applicable": true,
+      "source": "supplementary constructed scenario",
+      "source_reference": "experiments/additional_evaluation/supplementary_fixtures.py"
+    },
+    {
+      "scenario_id": "intermittent",
+      "route": "/supplementary/intermittent",
+      "api": "HTMLCanvasElement.prototype.toDataURL",
+      "path": [
+        "trigger"
+      ],
+      "actual_final_responsibility": true,
+      "intended_trigger": "trigger",
+      "type": "intermittent action 0.5 probability",
+      "initial_load": false,
+      "navigation_load": false,
+      "causally_ambiguous": false,
+      "stochastically_observed": true,
+      "replay_applicable": true,
+      "source": "supplementary constructed scenario",
+      "source_reference": "experiments/additional_evaluation/supplementary_fixtures.py"
+    }
+  ]
+}

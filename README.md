@@ -27,8 +27,6 @@ See [the quick-start guide](docs/quickstart.md) for supported WSL Ubuntu setup a
 
 The private local research workspace connects the React dashboard to a Flask API and a separate single-job worker. It supports approved fixture selection, bounded pipeline jobs, optional local Qwen proposals, explicit deterministic validation, live status, authenticated findings and report downloads. See the [web platform setup](docs/web_platform_local_setup.md), [architecture](docs/web_platform_architecture.md), and [security review](docs/web_platform_security_review.md). The current platform remains loopback-only and is not configured for public hosting.
 
-The containerized profile builds a production UI and Gunicorn API, with the Playwright worker isolated to the controlled fixture's loopback network namespace. It publishes only the Nginx entry point on `127.0.0.1:8080` by default. See [containerized deployment](docs/containerized_deployment.md) and the [container security checklist](docs/container_security_checklist.md). HTTPS is prepared as an overlay but requires operator-provided certificates and an exact origin; it is not enabled by default.
-
 ```bash
 ./.venv/bin/python scripts/run_pcrawler_pipeline.py --help
 ./.venv/bin/python scripts/run_pcrawler_pipeline.py

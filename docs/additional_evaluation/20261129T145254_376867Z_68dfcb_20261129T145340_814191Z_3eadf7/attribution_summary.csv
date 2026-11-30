@@ -1,0 +1,4 @@
+method,tp,fp,tn,fn,eligible,conclusive,unresolved,outside_binary,precision,recall,f1,false_positive_rate,coverage,inconclusive_rate,unsupported_rate
+B0,0,0,0,0,14,0,14,2,,,,,0.0,0.0,0.0
+B1,0,0,0,0,14,0,14,2,,,,,0.0,0.0,0.0
+B2,0,0,0,0,14,0,14,2,,,,,0.0,0.0,0.0

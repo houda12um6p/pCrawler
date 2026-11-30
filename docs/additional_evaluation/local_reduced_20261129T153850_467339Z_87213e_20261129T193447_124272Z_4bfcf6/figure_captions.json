@@ -1,0 +1,30 @@
+[
+  {
+    "figure": "interaction_depth_discovery.pdf",
+    "caption": "Held-out exact API/path/context recall under homepage-only, depth-one and frozen-depth BFS. Only completed observations are plotted; counts and failures are in the source table. The seven routes contain 14 deliberately interaction-dependent targets and do not estimate real-world prevalence."
+  },
+  {
+    "figure": "interaction_depth_by_route.pdf",
+    "caption": "Per-route canonical target recall for completed BFS depth conditions on the seven frozen held-out routes. Exact path discrepancies receive no extra credit. Routes are constructed fixtures, not independent websites."
+  },
+  {
+    "figure": "interaction_depth_contexts.pdf",
+    "caption": "API invocation counts by initial-load, final-action and navigation-load windows in completed depth runs. Invocations are observations, not matched targets or fingerprinting detections. Repeated path replays can incur additional raw calls."
+  },
+  {
+    "figure": "attribution_precision_recall.pdf",
+    "caption": "Precision and recall conditional on conclusive final-action decisions in the registered local attribution cases. The companion coverage figure and source table retain unresolved and unsupported cases. Initial/navigation loads are excluded from the binary denominator; this is API attribution, not purpose detection."
+  },
+  {
+    "figure": "attribution_false_positives.pdf",
+    "caption": "Final-action attribution comparison on registered authored local paths using the same observations. Conclusive binary cases only for precision and false-positive rate; coverage includes unresolved cases. Initial and navigation loads lie outside the binary task. Timing and replay asymmetries limit causal interpretation."
+  },
+  {
+    "figure": "attribution_coverage.pdf",
+    "caption": "Final-action attribution comparison on registered authored local paths using the same observations. Conclusive binary cases only for precision and false-positive rate; coverage includes unresolved cases. Initial and navigation loads lie outside the binary task. Timing and replay asymmetries limit causal interpretation."
+  },
+  {
+    "figure": "attribution_cost.pdf",
+    "caption": "Observed acquisition time for B0/B1 and acquisition plus replay for B2 on registered paths. Raw observations are shared; costs are method-specific accounting, not additional independent acquisitions. Diagnostic negative-path replays are retained and identified in the source table."
+  }
+]

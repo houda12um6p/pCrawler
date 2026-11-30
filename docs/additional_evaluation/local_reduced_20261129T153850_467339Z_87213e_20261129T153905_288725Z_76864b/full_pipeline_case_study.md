@@ -1,0 +1,1 @@
+Inspect actual pipeline_report.json artifact links in full_pipeline_runs.csv. Each report links exploration, evidence, analysis, planning, replay and final evidence. No case study is fabricated for pending investigations; strict finding-chain IDs are in full_pipeline_success_levels.csv.

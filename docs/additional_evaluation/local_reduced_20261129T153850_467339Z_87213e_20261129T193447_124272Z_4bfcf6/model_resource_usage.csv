@@ -1,0 +1,2 @@
+job_id,agent,model,status,elapsed_seconds,child_user_cpu_seconds,child_system_cpu_seconds,cumulative_children_peak_rss_bytes,memory_boundary,requests,token_usage,mean_request_latency_seconds,artifact
+0037_C_model_benchmark,behavior,qwen2.5:3b,running,,,,,,0,,,data/raw/additional_evaluation/local_reduced_20261129T153850_467339Z_87213e/attempts/0037_C_model_benchmark/20261129T193418_055375Z_2de5d1/process_result.json

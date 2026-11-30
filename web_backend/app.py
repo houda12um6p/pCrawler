@@ -36,24 +36,6 @@ def _secret_file(data_root):
     return value
 
 
-def _configured_secret(data_root, overrides):
-    if overrides and overrides.get("SESSION_SECRET"):
-        return str(overrides["SESSION_SECRET"])
-    value = os.environ.get("PCRAWLER_PLATFORM_SECRET", "").strip()
-    if value:
-        return value
-    secret_path = os.environ.get("PCRAWLER_PLATFORM_SECRET_FILE", "").strip()
-    if secret_path:
-        path = Path(secret_path)
-        if path.is_symlink() or not path.is_file():
-            raise RuntimeError("Configured platform session secret file is unavailable")
-        value = path.read_text(encoding="utf-8").strip()
-        if len(value) < 32:
-            raise RuntimeError("Platform session secret is missing or invalid")
-        return value
-    return _secret_file(data_root)
-
-
 def _bool_env(name, default=False):
     value = os.environ.get(name)
     if value is None:
@@ -92,13 +74,12 @@ def create_app(overrides=None):
     app = Flask(__name__)
     configured_root = overrides.get("DATA_ROOT") if overrides and "DATA_ROOT" in overrides else None
     data_root, data_root_rel = _resolve_data_root(configured_root)
-    database_value = os.environ.get("PCRAWLER_PLATFORM_DATABASE_PATH", "").strip()
-    database_path = Path(database_value).resolve() if database_value else data_root / "platform.sqlite3"
+    configured_secret = overrides.get("SESSION_SECRET") if overrides else None
     app.config.update(
         DATA_ROOT=data_root,
         DATA_ROOT_REL=data_root_rel,
-        DATABASE_PATH=database_path,
-        SESSION_SECRET=_configured_secret(data_root, overrides),
+        DATABASE_PATH=data_root / "platform.sqlite3",
+        SESSION_SECRET=os.environ.get("PCRAWLER_PLATFORM_SECRET", "").strip() or configured_secret or _secret_file(data_root),
         SESSION_COOKIE_SECURE=_bool_env("PCRAWLER_COOKIE_SECURE", False),
         ALLOWED_ORIGINS=tuple(item.strip() for item in os.environ.get("PCRAWLER_ALLOWED_ORIGINS", "").split(",") if item.strip()) or DEFAULT_ORIGINS,
         LLM_AVAILABLE=_local_llm_available(),
@@ -111,7 +92,7 @@ def create_app(overrides=None):
         configured_root, relative = _resolve_data_root(overrides["DATA_ROOT"])
         app.config["DATA_ROOT"] = configured_root
         app.config["DATA_ROOT_REL"] = relative
-        if "DATABASE_PATH" not in overrides and not database_value:
+        if "DATABASE_PATH" not in overrides:
             app.config["DATABASE_PATH"] = configured_root / "platform.sqlite3"
     if not app.config.get("SESSION_SECRET") or len(str(app.config["SESSION_SECRET"])) < 32:
         raise ValueError("SESSION_SECRET must contain at least 32 characters")

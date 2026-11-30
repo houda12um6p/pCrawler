@@ -1,0 +1,58 @@
+[
+  {
+    "figure": "behavior_accuracy_by_model.pdf",
+    "caption": "Supplementary Agent 2 evaluation on the frozen v1.3 held-out cohort (24 authored cases, eight per class). Bars include only actually evaluated views; repetitions remain separate. The deterministic baseline correctly abstains on 8/24 cases (0.3333). No stronger-model comparison is implied when only the baseline is available; this is not real-site accuracy."
+  },
+  {
+    "figure": "behavior_coverage_vs_accuracy.pdf",
+    "caption": "Accuracy and all-case substantive coverage on the same 24 authored held-out cases. The baseline has accuracy 8/24 and coverage 0/24. Its selective accuracy is undefined and is deliberately omitted. Coverage and accuracy measure different properties; no substantive correctness claim follows from zero coverage."
+  },
+  {
+    "figure": "behavior_per_class_results.pdf",
+    "caption": "Per-class recall on eight cases per class in the frozen v1.3 held-out benchmark. The deterministic baseline recalls all insufficient-evidence cases and neither substantive class (1, 0, 0 respectively). This authored abstaining baseline establishes a comparison point, not useful substantive analysis."
+  },
+  {
+    "figure": "validation_accuracy_by_model.pdf",
+    "caption": "Agent 3 planning on 16 frozen held-out authored cases with equal modeled budget four. The fixed policy and deterministic planner each match 16/16 expected decisions. No browser validation was performed by this benchmark; baseline correctness is not an accepted model contribution."
+  },
+  {
+    "figure": "behavior_rejection_breakdown.pdf",
+    "caption": "Contract validity, accepted outputs and fallback on actual Agent 2 request cohorts; raw and guarded views share requests. Acceptance checks structure and evidence sufficiency, not independent semantic truth."
+  },
+  {
+    "figure": "validation_accepted_vs_fallback.pdf",
+    "caption": "Accepted Agent 3 proposals and deterministic fallbacks on real held-out planning requests. Correct fallback decisions are not counted as accepted model plans; the benchmark does not execute browser validation."
+  },
+  {
+    "figure": "model_latency_comparison.pdf",
+    "caption": "Observed mean request latency for actual local inference cohorts; repetitions are shown separately. Missing latency is omitted; endpoint overhead is included, and no latency is imputed for deterministic baselines."
+  },
+  {
+    "figure": "interaction_depth_discovery.pdf",
+    "caption": "Held-out exact API/path/context recall under homepage-only, depth-one and frozen-depth BFS. Only completed observations are plotted; counts and failures are in the source table. The seven routes contain 14 deliberately interaction-dependent targets and do not estimate real-world prevalence."
+  },
+  {
+    "figure": "interaction_depth_by_route.pdf",
+    "caption": "Per-route canonical target recall for completed BFS depth conditions on the seven frozen held-out routes. Exact path discrepancies receive no extra credit. Routes are constructed fixtures, not independent websites."
+  },
+  {
+    "figure": "interaction_depth_contexts.pdf",
+    "caption": "API invocation counts by initial-load, final-action and navigation-load windows in completed depth runs. Invocations are observations, not matched targets or fingerprinting detections. Repeated path replays can incur additional raw calls."
+  },
+  {
+    "figure": "attribution_precision_recall.pdf",
+    "caption": "Precision and recall conditional on conclusive final-action decisions in the registered local attribution cases. The companion coverage figure and source table retain unresolved and unsupported cases. Initial/navigation loads are excluded from the binary denominator; this is API attribution, not purpose detection."
+  },
+  {
+    "figure": "attribution_false_positives.pdf",
+    "caption": "Final-action attribution comparison on registered authored local paths using the same observations. Conclusive binary cases only for precision and false-positive rate; coverage includes unresolved cases. Initial and navigation loads lie outside the binary task. Timing and replay asymmetries limit causal interpretation."
+  },
+  {
+    "figure": "attribution_coverage.pdf",
+    "caption": "Final-action attribution comparison on registered authored local paths using the same observations. Conclusive binary cases only for precision and false-positive rate; coverage includes unresolved cases. Initial and navigation loads lie outside the binary task. Timing and replay asymmetries limit causal interpretation."
+  },
+  {
+    "figure": "attribution_cost.pdf",
+    "caption": "Observed acquisition time for B0/B1 and acquisition plus replay for B2 on registered paths. Raw observations are shared; costs are method-specific accounting, not additional independent acquisitions. Diagnostic negative-path replays are retained and identified in the source table."
+  }
+]

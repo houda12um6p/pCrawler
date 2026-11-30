@@ -1,0 +1,110 @@
+{
+  "profile": "local_reduced_m3_v1",
+  "protocol_version": "1.0",
+  "parent_protocol": "experiments/additional_evaluation/protocol.json",
+  "execution_host": "MacBook Air M3, 16 GiB unified memory; local only; no HPC",
+  "source_revision": null,
+  "source_revision_reason": "Workspace export has no .git; byte hashes identify the supplied source",
+  "models": ["qwen2.5:3b", "qwen2.5:7b"],
+  "model_selection_rationale": "User-selected same-family size comparison before reduced held-out evaluation. Official Ollama default tags are Q4_K_M, approximately 1.9 GB and 4.7 GB of weights. Exact installed manifests and effective settings must be registered locally before requests. No held-out selection or prompt tuning.",
+  "seeds": [42],
+  "repetitions": 1,
+  "budget_seeds": [42, 43, 44],
+  "requested_budgets": [4, 8, 16],
+  "navigation_wait": "domcontentloaded",
+  "observation_policy": "Original 500 ms render and 200 ms action window; original replay window asymmetries retained",
+  "A": {
+    "split": "held_out",
+    "routes": "All seven frozen held-out routes, 14 distinct predefined targets",
+    "configurations": {"A0": 0, "A1": 1, "A2": "frozen route depth"},
+    "strategy": "bfs",
+    "repetitions": 1,
+    "planned_crawls": 21
+  },
+  "B": {
+    "scenarios": "Unchanged parent attribution_scenarios.json; 16 scenarios",
+    "replay_repetitions": 5,
+    "fresh_context_per_condition": true,
+    "planned_observations": 16,
+    "eligible_replay_procedures": 14,
+    "condition_trials": 210,
+    "controls": ["full path", "prefix only", "no action"],
+    "decision_policy": "Original validator semantics; inconclusive/unsupported remain unresolved; initial/navigation cases outside binary final-action task"
+  },
+  "C": {
+    "repetitions": 1,
+    "behavior_cases": 24,
+    "planning_cases": 16,
+    "held_out_requests": 80,
+    "equal_budget": 4,
+    "temperature": 0.1,
+    "timeout_seconds": 60,
+    "development_smoke": "First development case in each frozen benchmark, each model: four requests total, selected without labels",
+    "output_limits": "Unchanged frozen requests: no explicit output-token cap or response_format",
+    "resume_unit": "Case; original genuine responses and completed case results are cached and hashed. Recovery revalidates recorded responses without additional inference, never fabricates responses."
+  },
+  "D": {
+    "routes": ["held_research_store", "held_feedback_benchmark"],
+    "strategies": ["bfs", "random", "novelty", "fp_guided"],
+    "llm_routes": ["held_research_store", "held_feedback_benchmark"],
+    "llm_budgets": [4, 8, 16],
+    "llm_seeds": [42, 43, 44],
+    "llm_model": "qwen2.5:7b",
+    "deterministic_crawls": 72,
+    "llm_crawls": 18,
+    "effective_budget": "min(requested, frozen route expansion cap); deduplicate; retain depth/state caps",
+    "prefix_optimization": false,
+    "auc": "Common normalized trapezoid recall AUC over [4,16], divide by 12; only complete 4/8/16 triplets. [4,8] secondary AUC retained by parent aggregator."
+  },
+  "E": {
+    "routes": ["dev_dynamic_panels", "held_research_store"],
+    "configurations": ["E0", "E2", "E3"],
+    "configuration_names": {"E0": "Deterministic", "E2": "Qwen 7B all three agents", "E3": "BFS plus Qwen 7B behavior analysis; deterministic planning/replay"},
+    "repetitions": 1,
+    "max_findings": 3,
+    "max_validations": 1,
+    "max_browser_actions": 120,
+    "max_llm_calls": 30,
+    "wall_clock_seconds": 900,
+    "shared_call_allocation": "Frozen orchestrator, no per-agent reservation or scheduler changes",
+    "success": "Original levels 1–5 plus accepted exploration path, analysis and planning through the same reproducibly validated finding chain"
+  },
+  "phase_wall_budget_seconds": {"A": 600, "B": 900, "C": 5400, "D": 900, "D_llm": 900, "E": 900},
+  "budget_policy": "A/B/C first, 6900 s registered primary process budget. D/D_llm/E optional, up to 2700 s combined. Actual elapsed process costs accumulate across resumes; budgets do not reset. Pause optional phases at a resumable boundary rather than increase budgets selectively. No HPC fallback.",
+  "model_server": {
+    "native_origin": "http://127.0.0.1:11435",
+    "openai_base_url": "http://127.0.0.1:11435/v1",
+    "max_loaded_models": 1,
+    "parallel_requests": 1,
+    "context_length": 4096,
+    "no_cloud": true,
+    "warmup": "Empty-prompt load before development smoke, equal policy for both models; warmup cost recorded separately and charged to phase budget",
+    "unload": "Explicit keep_alive=0 at model switches and invocation end"
+  },
+  "primary_metrics": {
+    "A": "Held-out canonical target recall, with action/runtime cost",
+    "B": "False final-action associations, precision/recall and conclusive coverage",
+    "C": "Accepted substantive contributions, coverage and selective accuracy, separate from fallback correctness",
+    "D": "Discovery versus expansions, actual actions and elapsed time on the two selected routes",
+    "E": "Same-chain strict three-agent success and agent-specific accepted decisions"
+  },
+  "failure_handling": "All failures, timeouts, partial trials, rejections and pending runs retained. No missing metric becomes zero. Completed artifacts never overwritten/rerun. Interrupted case workloads reuse genuine saved results. Failed whole jobs require explicit --retry-failed and a fresh attempt. Failed inference cases remain evaluated outcomes and are not selectively retried.",
+  "scoring": "Frozen exact API/path/context score_record and corrected Agent 3 decision_metrics; canonical overlay path mismatch retained separately. No label/prompt/guard changes and no ground-truth runtime leakage.",
+  "deviations": [
+    "Reduced A/E/C repetitions to one; A held-out only",
+    "D restricted in advance to research-store and feedback-benchmark, three seeds and three caps",
+    "E restricted in advance to dynamic-panels and research-store, three configurations",
+    "Explicit matched 4096-token server context, single resident model and serial serving for 16 GiB unified memory",
+    "Four minimal development compatibility requests replace the larger parent's 28-request development smoke",
+    "Local inference only; no access to HPC",
+    "Per-case persistence is an isolated evaluator adapter; frozen request payloads, contracts and guards remain unchanged"
+  ],
+  "limitations": [
+    "One repetition cannot estimate run-to-run variation for A, C or E",
+    "D three seeds and two deliberately selected branching fixtures do not represent the whole held-out benchmark",
+    "E is a constructed integration evaluation, not a general success rate",
+    "Held-out cases have historical exposure; this is supplementary evaluation on frozen benchmarks",
+    "Model weight download sizes do not establish resident memory fit; actual local smoke is required",
+    "Absent/failed browser or inference prerequisites are blockers, not negative scientific observations"
+  ]
+}

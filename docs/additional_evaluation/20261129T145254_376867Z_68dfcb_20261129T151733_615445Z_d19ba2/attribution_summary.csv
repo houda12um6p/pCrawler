@@ -1,0 +1,4 @@
+method,registered,observed_cases,pending_or_missing,tp,fp,tn,fn,eligible,conclusive,unresolved,outside_binary,precision,recall,f1,false_positive_rate,coverage,inconclusive_rate,unsupported_rate
+B0,16,0,16,,,,,0,0,0,0,,,,,,,
+B1,16,0,16,,,,,0,0,0,0,,,,,,,
+B2,16,0,16,,,,,0,0,0,0,,,,,,,

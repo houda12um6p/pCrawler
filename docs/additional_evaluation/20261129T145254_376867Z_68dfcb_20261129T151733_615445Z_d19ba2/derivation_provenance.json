@@ -1,0 +1,27 @@
+{
+  "raw_session_protocol_unchanged": true,
+  "current_supplementary_hashes": {
+    "experiments/additional_evaluation/metrics.py": "67eed29a9d3f4217dc0e15c67816af50f61903d881613bb1abb3d022682ccf0b",
+    "experiments/additional_evaluation/generate_figures.py": "2b4919e7e7bc10ef9e9e378ae6eea045a3ae99a4626950f620010412562febbe",
+    "experiments/additional_evaluation/aggregate_results.py": "4edf388d63cd44c8243dd3a3620fbcf77592641106b4748fb8726889c791fb63",
+    "experiments/additional_evaluation/replay_adapter.py": "94a1141f58d48c4177d28121db6b9100592b3a1d89e77929b53f39393a637850",
+    "experiments/additional_evaluation/crawl_adapter.py": "b3aef9c0c3fc687f07fe7bdbe75bc7fea9fe6696f476b7a16ec879dcfe84807d",
+    "experiments/additional_evaluation/offline_imports.py": "dc589f00c1c6be028831f8ea43baa581f46445c168c36127e5027b90e403e069",
+    "experiments/additional_evaluation/HPC_EXECUTION_PLAN.md": "b0801418201659f18040956a6bdbea69e799afff7fdde80781c056a7bfc5dc66",
+    "experiments/additional_evaluation/supplementary_fixtures.py": "d2c99256b9ef32f258225cbc387b1c13b145b39082ffe3dbeaa1345588aad385",
+    "experiments/additional_evaluation/browser_adapter.py": "9570fff171a521bbfd0b89bfe6691319b009e15e5ee2d89e753ede9dcb926d2e",
+    "experiments/additional_evaluation/README.md": "e948b4fed001b2c82ab5cccfff3875910d431083e4d570939e136972b770c9aa",
+    "experiments/additional_evaluation/common.py": "5919770345ae10ffec22d77358a5ecdf0f9658ea7379a16cb4ca1e24bed659c5",
+    "experiments/additional_evaluation/finalize_session.py": "99ef13d4e90e0235d50f167306bf78a676b4e2e4c2081bb31d9ec08f55b23720",
+    "experiments/additional_evaluation/plans.py": "f00762cc887e04d86384ea298ae76e4ae6df78550b3b04ca8c4d52d81bb06370",
+    "experiments/additional_evaluation/preservation_snapshot.json": "a055485fac6cb210d63f44b0e7016fdc0c4d7dbc7fd70fcf743a24f8961fb27a",
+    "experiments/additional_evaluation/protocol.json": "af42933bce4210944d09807cd084a9f95d3156e3167d587ec5e5826bdfdaa97a",
+    "experiments/additional_evaluation/attribution_scenarios.json": "0ff831328ec24b0177c43045e519996ea4dcc33b483a855291926ba14e555496",
+    "experiments/additional_evaluation/run_all.py": "25872900e4e35150a994602b82744e4e6346231f7faee5d317956ffa3ecbf3e3",
+    "experiments/additional_evaluation/resource_estimates.py": "78695f059304f958609915e6e18b72152cb981fcafa44b84fc511e33460f4891",
+    "experiments/additional_evaluation/audit_environment.py": "7c8f8024e7472b8ea881ff1a64a7a09fa8666277e3f2dcaa1b05f203c3931e56",
+    "experiments/additional_evaluation/run_model_comparison.py": "c2c6516aebedcd0e2099e4cbe9774386eb91bfae0c9ee9016377302e6c67abd1",
+    "experiments/additional_evaluation/reporting.py": "72df432c7247b13a8d32591ded99502073621450b0529b1f788a7eb114102863"
+  },
+  "note": "Supplementary derivation fixes after initial registration do not alter frozen source, benchmark bytes or saved runtime outputs. Failed derivations are preserved in separate output directories."
+}

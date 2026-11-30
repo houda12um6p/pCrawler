@@ -214,7 +214,7 @@ def main(argv=None):
     parser.add_argument("--poll-seconds", type=float, default=1.0)
     args = parser.parse_args(argv)
     from .app import create_app
-    app = create_app({"SESSION_SECRET": os.urandom(48).hex()})
+    app = create_app()
     run_worker(app, once=args.once, poll_seconds=args.poll_seconds)
 
 

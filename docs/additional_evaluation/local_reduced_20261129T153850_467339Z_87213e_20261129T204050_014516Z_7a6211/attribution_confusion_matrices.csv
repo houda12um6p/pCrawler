@@ -1,0 +1,4 @@
+method,tp,fp,tn,fn,conclusive,unresolved,outside_binary
+B0,5,5,3,1,14,0,2
+B1,5,1,7,1,14,0,2
+B2,5,0,7,1,13,1,2

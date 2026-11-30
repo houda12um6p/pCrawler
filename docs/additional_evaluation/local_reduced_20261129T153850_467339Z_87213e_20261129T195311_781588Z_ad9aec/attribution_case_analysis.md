@@ -1,0 +1,1 @@
+Join attribution_runs.csv by scenario_id. Each method shares the same raw observation; raw_validation links original replay. Compare false positives, false negatives and abstentions per scenario. No disagreement is inferred for pending rows.

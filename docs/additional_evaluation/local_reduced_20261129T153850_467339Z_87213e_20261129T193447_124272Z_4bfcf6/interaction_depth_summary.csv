@@ -1,0 +1,4 @@
+split,configuration,planned,completed,failed,pending,completed_target_hits,completed_target_opportunities,completed_target_recall,available_artifact_hits,measured_artifacts,missing_outcomes,target_recall_mean,target_recall_sd,elapsed_seconds_mean,elapsed_seconds_sd,actual_browser_actions_mean,actual_browser_actions_sd,expansions_mean,expansions_sd
+held_out,A0,7,7,0,0,0,14,0.0,0,7,0,0.0,0.0,1.010750255855133,0.04078738705925576,0,0.0,1,0.0
+held_out,A1,7,7,0,0,4,14,0.2857142857142857,4,7,0,0.2714285714285714,0.38606685826112946,2.7543466725868972,1.1547436595725011,2,1.2909944487358056,3,1.2909944487358056
+held_out,A2,7,7,0,0,10,14,0.7142857142857143,10,7,0,0.7714285714285715,0.40708019567928594,7.897571743998144,5.973939415633169,11.285714285714286,10.111285538352442,7.571428571428571,5.563486402641868

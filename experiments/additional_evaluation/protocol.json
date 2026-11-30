@@ -1,0 +1,138 @@
+{
+  "protocol_version": "1.0",
+  "source_revision": null,
+  "source_revision_reason": "No .git in exported workspace; byte snapshot is authoritative for preservation",
+  "preservation_snapshot": "experiments/additional_evaluation/preservation_snapshot.json",
+  "repetitions": 3,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "budget_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "requested_budgets": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32
+  ],
+  "models": [],
+  "model_selection_status": "Unresolved: no configured local inference; stronger tag must be discovered and development-smoked before held-out calls",
+  "model_selection_rationale": "Prefer already installed larger Qwen2.5 instruction model on the same endpoint; no held-out-label selection, no automatic download, no remote API",
+  "navigation_wait": "domcontentloaded",
+  "observation_policy": "Frozen PAGE_RENDER_MILLISECONDS=500, OBSERVATION_MILLISECONDS=200 (values verified at session creation)",
+  "A": {
+    "configurations": {
+      "A0": 0,
+      "A1": 1,
+      "A2": "frozen route depth"
+    },
+    "routes": "all manifest routes; development and held_out reported separately",
+    "strategy": "bfs"
+  },
+  "B": {
+    "scenarios": "attribution_scenarios.json",
+    "replay_repetitions": 5,
+    "fresh_context_per_condition": true,
+    "B2_policy": "Replay every authored applicable path including temporal-negative controls; associations require positive temporal observation AND frozen validator assessment. Extra diagnostic replay negatives are kept separate from normal finding eligibility."
+  },
+  "C": {
+    "benchmarks": [
+      "behavior_analysis/benchmark_v1_3.json",
+      "validation_agent/benchmark_v1.json"
+    ],
+    "split": "held_out",
+    "equal_budget": 4,
+    "temperature": 0.1,
+    "timeout_seconds": 60,
+    "output_limits": "Frozen requests have no explicit output-token limit or response_format; preserve this behavior",
+    "repetitions": 3
+  },
+  "D": {
+    "strategies": [
+      "bfs",
+      "random",
+      "novelty",
+      "fp_guided"
+    ],
+    "effective_budget": "min(requested, frozen route cap); deduplicate",
+    "prefix_optimization": false,
+    "reason": "Selection source is budget-independent for deterministic strategies, but timed observations can vary; independently execute each distinct effective budget. Never use LLM prefixes.",
+    "llm_routes": [
+      "held_research_store",
+      "held_feedback_benchmark"
+    ],
+    "llm_budgets": [
+      4,
+      8,
+      16
+    ],
+    "llm_seeds": [
+      42,
+      43,
+      44
+    ],
+    "auc": "Trapezoid integral of target recall over [4,8] divided by 4 for common all-route comparison. Also report route-specific observed range separately."
+  },
+  "E": {
+    "routes": [
+      "dev_dynamic_panels",
+      "held_research_store",
+      "held_feedback_benchmark"
+    ],
+    "configurations": [
+      "E0",
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "E3_declared": true,
+    "max_findings": 3,
+    "max_validations": 1,
+    "max_browser_actions": 120,
+    "max_llm_calls": 30,
+    "wall_clock_seconds": 900,
+    "depth_states_expansions": "frozen route caps",
+    "shared_call_allocation": "Unchanged orchestrator; exploration consumes calls first; no per-agent reservation",
+    "success": "Levels 1\u20135 AND same finding chain with accepted exploration path, accepted analysis and accepted planning and completed association replay"
+  },
+  "primary_metrics": {
+    "A": "exact tuple target recall on held_out",
+    "B": "false final-action associations with conclusive coverage",
+    "C": "accepted substantive contributions, all-case coverage and selective accuracy",
+    "D": "discovery versus expansions, actions and wall time",
+    "E": "strict same-chain three-agent success"
+  },
+  "secondary_metrics": [
+    "failures",
+    "raw API event count",
+    "states",
+    "latency",
+    "tokens only when returned",
+    "actual recorded actions",
+    "replay trials"
+  ],
+  "failure_handling": "No failed trial is a negative; no missing metric becomes zero; failed/interrupted attempts preserved. Resume skips completed jobs, retries require --retry-failed; pending blockers retried after preflight. Append-only manifest events and fresh attempt directories.",
+  "scoring": "Frozen score_record exact API/path/context, initial-load rule retained; overlay discrepancy separately reported; evaluator ground truth read only after runtime work.",
+  "planned_comparisons": [
+    "A0/A1/A2 within route and seed",
+    "B0/B1/B2 on same path observations",
+    "C baseline/raw/guarded sharing requests",
+    "D seed-matched strategies at identical route caps",
+    "E0/E1/E2/E3 with identical caps"
+  ],
+  "deviations": [
+    "Current exported macOS environment differs from historical WSL and has no Git metadata or historical raw data",
+    "Independent budget executions instead of prefix inference",
+    "Authored B negatives receive additional diagnostic replay; not a change to frozen eligibility guards"
+  ]
+}

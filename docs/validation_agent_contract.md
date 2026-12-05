@@ -2,14 +2,14 @@
 
 Version `1.0` describes validation planning as a separate decision from browser observation and behavior purpose. The agent may choose only:
 
-- `run_standard_validation`: request the existing full-path, prefix-only and no-action protocol.
+- `run_standard_validation`: request the full-path, prefix-only and no-action protocol.
 - `defer_insufficient_evidence`: do not schedule an experiment because source, scope, attribution, or planning context is missing or because the planner elects to defer.
 - `unsupported_action`: the raw source path contains an action that the crawler or validator does not support safely.
 - `not_applicable_navigation_load`: the finding is from the destination document load rather than a final action observation.
 - `not_applicable_initial_load`: the finding is an initial-load observation with no action path.
 - `already_validated`: a validation report is already linked to the finding.
 
-The only procedure is `three_condition_replay`. It runs the existing full path, prefix-only control, and no-action control; the accepted repetition count is five, matching the validator's reproducible-action assessment rule. Non-execution decisions require procedure `none` and zero repetitions. The planner cannot request browser commands, new actions, an alternate URL, different network scope, or omitted controls.
+The only procedure is `three_condition_replay`. It runs the full path, prefix-only control and no-action control with five repetitions per condition, as required by the validator?s reproducible-action assessment rule. Non-execution decisions require procedure `none` and zero repetitions. The planner cannot request browser commands, new actions, an alternate URL, different network scope, or omitted controls.
 
 ## Plan object
 

@@ -84,7 +84,7 @@ function Exploration({ data }) {
   </>;
 }
 
-export default function SupplementaryEvaluation({ view }) {
+export default function ResearchEvaluation({ view }) {
   const [result, retry] = useEvaluation();
   if (!result) return <p role="status">Loading research evaluation…</p>;
   if (!result.available) return <div className="empty-state" role="status">Research evaluation unavailable. <button type="button" className="secondary-button" onClick={retry}>Retry evaluation</button></div>;

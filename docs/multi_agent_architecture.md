@@ -3,7 +3,7 @@
 ## Agent responsibilities
 
 - Exploration Agent 1 chooses among crawler-discovered paths when explicitly enabled. The browser, action resolver, instrumentation, and network route remain in `scripts/crawl_journey.py`.
-- Behavior Analysis Agent 2 proposes one taxonomy classification. Its existing contract and sufficiency guard validate the annotation. The default is the deterministic abstaining baseline.
+- Behavior Analysis Agent 2 proposes one taxonomy classification. Its contract and sufficiency guard validate the annotation. The default is the deterministic abstaining baseline.
 - Validation Agent 3 proposes a decision from its six-decision contract. The default is its deterministic eligibility planner. Its only experiment is the existing five-repetition full-path, prefix-only, and no-action protocol.
 - The deterministic validator owns browser execution and assessment labels. No agent can replace its measurements or infer purpose from the assessment.
 
@@ -11,7 +11,7 @@
 
 `agents/orchestrator.py` is the coordinator. `scripts/run_pcrawler_pipeline.py` provides a CLI over one bounded configuration object. The normal flow is:
 
-1. Run the existing crawler against an HTTP loopback fixture.
+1. Run the crawler against an HTTP loopback fixture.
 2. Build schema 1.0 findings with `scripts/build_research_evidence.py` logic.
 3. Produce baseline annotations or optionally request guarded Agent 2 annotations.
 4. Produce baseline validation plans or optionally request guarded Agent 3 proposals.
@@ -29,9 +29,9 @@ Agent 2 purpose hypotheses are not used as validation eligibility or exploration
 
 ## Safe execution boundaries
 
-The orchestrator accepts only HTTP loopback fixture URLs without credentials, query strings, or fragments. The crawler applies its existing exact-origin authorization, `GET`/`HEAD`-only routing, safe locator resolution, service-worker blocking, popup handling, and readiness rules. The orchestrator does not create link permissions.
+The orchestrator accepts only HTTP loopback fixture URLs without credentials, query strings, or fragments. The crawler enforces exact-origin authorization, `GET`/`HEAD`-only routing, safe locator resolution, service-worker blocking, popup handling, and readiness rules. The orchestrator does not create link permissions.
 
-Agent 3 resolves the sanitized finding reference against the matching raw crawl record. It checks API, event count, final-action attribution, exact action identity, source state, and action support. Sanitized paths are not executed. The existing validator rechecks origin and link permissions and performs its fresh-context three-condition replay. Each validator report is separate and its assessment is copied without model modification. An incomplete or mismatched replay remains incomplete or inconclusive.
+Agent 3 resolves the sanitized finding reference against the matching raw crawl record. It checks API, event count, final-action attribution, exact action identity, source state, and action support. Sanitized paths are not executed. The validator rechecks origin and link permissions and performs its fresh-context three-condition replay. Each validator report is separate and its assessment is copied without model modification. An incomplete or mismatched replay remains incomplete or inconclusive.
 
 Validation is disabled by default. `--execute-validation` only permits the existing deterministic validator to run; it does not relax eligibility or authorization.
 

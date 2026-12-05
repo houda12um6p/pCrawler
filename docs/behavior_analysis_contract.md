@@ -1,6 +1,6 @@
 # Behavior Analysis Agent contract
 
-Contract version `1.0` adds a separate analysis annotation to a research finding. It does not edit the finding or its deterministic validation.
+The `1.0` contract stores the analysis annotation separately from the finding and its deterministic validation.
 
 ## Provisional purpose labels
 
@@ -14,7 +14,7 @@ There is no confirmed fingerprinting label. A reproducible action association de
 
 The analysis may inspect the observed API method, observation kind, event count, interaction path, bounded callsite context, and deterministic validation assessment. It must report missing dimensions instead of filling them in. Dimensions still missing or weak in measured research evidence v1.0 include reliable script ownership, meaningful API argument characteristics, causal cross-event patterns, data transmission evidence, and application functionality context.
 
-Purpose classification requires positive contextual support. A finding may include a bounded callsite frame represented as a sanitized origin/path category sampled once per API/document. It is a debugging signal, not reliable script ownership or purpose evidence, and does not establish benign or fingerprinting related behavior by itself. If a finding contains only method, path, count, timing category, callsite context, and validation outcome, classify it as `insufficient_evidence`. Initial load timing does not establish benign purpose. A failed replay is incomplete evidence, not an API negative. Navigation load events remain navigation related and do not become click attributed events.
+Purpose classification requires positive contextual support. A finding may include a bounded callsite frame represented as a sanitized origin/path category sampled once per API/document. A callsite alone cannot establish script ownership or behavior purpose. If a finding contains only method, path, count, timing category, callsite context, and validation outcome, classify it as `insufficient_evidence`. Initial load timing does not establish benign purpose. A failed replay is incomplete evidence, not an API negative. Navigation load events remain navigation related and do not become click attributed events.
 
 ## JSON annotation
 

@@ -1,4 +1,4 @@
-import SupplementaryEvaluation, { useEvaluation } from "./SupplementaryEvaluation";
+import ResearchEvaluation, { useEvaluation } from "./ResearchEvaluation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BrandMark, Icon } from "./WorkspaceIcons";
 import { activeStatuses, experimentTitle, fixtureLabel } from "./data/overview";
@@ -146,7 +146,7 @@ function Experiments({ data }) {
   return <>
     <PageHeading title="Experiments" description="Research results and investigation records." />
     <div className="evaluation-tabs" aria-label="Experiment views">{[["exploration", "Exploration evaluation"], ["models", "LLM evaluation"], ["live", "Live investigations"], ["archive", "Archive"]].map(([id, label]) => <button type="button" className={id === "archive" ? "secondary-button archive-tab" : "secondary-button"} aria-pressed={tab === id} key={id} onClick={() => setTab(id)}>{label}</button>)}</div>
-    {tab === "exploration" || tab === "models" ? <SupplementaryEvaluation view={tab} /> : <section className="content-section">
+    {tab === "exploration" || tab === "models" ? <ResearchEvaluation view={tab} /> : <section className="content-section">
       <div className="section-heading"><div><h2>{tab === "archive" ? "Archived investigations" : "Investigation records"}</h2></div>
         <label className="search-field"><span>Search experiments</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Run, fixture, or strategy" /></label>
       </div>
@@ -660,7 +660,7 @@ export default function App() {
   let content = <div className="loading-state" role="status">Loading research records…</div>;
   if (loadError) content = <div className="empty-state" role="alert"><h2>Research data unavailable</h2><p>{loadError}</p><button className="secondary-button" onClick={async () => { setLoadError(""); try { setData(await loadResearchData()); } catch (error) { if (error.status === 401) endSession(); else setLoadError(error.message || "Research data could not be loaded."); } }}>Retry</button></div>;
   else if (data) {
-    if (current.page === "overview") content = <><PageHeading title="Overview" description="Browser API observation and guarded model evaluation." /><div className="evaluation-tabs"><a className="secondary-button" href="#/experiments">Explore evaluation</a><a className="primary-button" href="#/new-experiment">New experiment</a></div><SupplementaryEvaluation /><section className="content-section"><h2>Local investigations</h2><ExperimentTable experiments={data.experiments.filter(item => item.kind === "live").slice(0, 5)} emptyText="No live investigations yet." /></section></>;
+    if (current.page === "overview") content = <><PageHeading title="Overview" description="Browser API observation and guarded model evaluation." /><div className="evaluation-tabs"><a className="secondary-button" href="#/experiments">Explore evaluation</a><a className="primary-button" href="#/new-experiment">New experiment</a></div><ResearchEvaluation /><section className="content-section"><h2>Local investigations</h2><ExperimentTable experiments={data.experiments.filter(item => item.kind === "live").slice(0, 5)} emptyText="No live investigations yet." /></section></>;
     else if (current.page === "experiments") content = <Experiments data={data} />;
     else if (current.page === "new-experiment") content = <NewExperiment csrfToken={session?.csrf_token} workerAvailable={data.workerAvailable} llmAvailable={session?.llm_available} modelLabel={session?.model_label} onExpired={endSession} onCreated={(id) => { window.location.hash = `#/experiment/${encodeURIComponent(id)}`; }} />;
     else if (current.page === "findings") content = <Findings data={data} />;

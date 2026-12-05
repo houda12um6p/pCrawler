@@ -11,4 +11,4 @@ The following references are verifiable research sources. The comparison is abou
 
 Related work indicates that dynamic-state crawling, browser fingerprinting measurement, script analysis and LLM web interaction are established research areas. pCrawler should be evaluated by measurable capabilities: discovery recall at equal expansion budgets, reproducible action association, attribution error, useful validated targets per total cost, and fallback/acceptance rates. The current controlled benchmark cannot establish novelty or superiority over web-scale fingerprinting systems.
 
-Literature was checked against the linked publisher, author or paper sources on 2026-11-28. This short list is not a systematic literature review. The project should verify current interaction-aware fingerprinting and LLM-guided measurement literature before publication.
+This selection provides background for the project. It is not a systematic literature review.

@@ -23,11 +23,12 @@ htmlcov/
 id_rsa
 id_ed25519
 
-# pCrawler experimental data
+# Local data and generated reports
 data/raw/
 data/private/
 data/sessions/
 data/web_platform/
+data/reports/
 
 # Browser sessions and artifacts
 browser_profiles/
@@ -37,24 +38,21 @@ test-results/
 traces/
 *.har
 
-# Generated files
+# Logs, databases and build output
 *.log
 *.sqlite
 *.sqlite3
 *.db
-web/node_modules/
+node_modules/
 web/dist/
 npm-debug.log*
 
-# Local project and workspace artifacts
-/.codex/
-/.codex.json
-/AGENTS.md
-/dashboard_reference_not_to_add_nor_push.svg
-/dashboard_reference_not_to_add_nor_push_image.png
+# Local models
 *.gguf
 *.safetensors
 .ollama/
+
+# LaTeX output
 *.aux
 *.bbl
 *.blg
@@ -63,8 +61,7 @@ npm-debug.log*
 *.synctex.gz
 *.toc
 
-# OS and editor files
+# Temporary and OS files
+*.tmp
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/

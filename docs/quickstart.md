@@ -2,7 +2,7 @@
 
 ## Supported setup
 
-The verified research environment is WSL2 Ubuntu with Python 3.14.4, a project virtual environment, Flask, Playwright, and Playwright Chromium. Other Linux versions may work but were outside the verification environment. Deterministic use does not require Ollama.
+Use Python 3.14 and Playwright Chromium on Linux or WSL. The project was checked on WSL2 Ubuntu with Python 3.14.4. Ollama is optional.
 
 ## Install
 
@@ -25,7 +25,7 @@ In one terminal:
 ./.venv/bin/python fixtures/app.py
 ```
 
-Keep this service bound to its existing loopback interface. Stop it with Ctrl-C after the experiment. Do not expose it on a public interface.
+Keep the fixture server on loopback. Stop it with Ctrl-C after the experiment.
 
 ## Run deterministic exploration and analysis
 
@@ -45,7 +45,7 @@ The output directory defaults to a unique timestamped path under `data/raw/`. Th
 
 ## Execute controlled validation explicitly
 
-Only use the local fixture and a finding whose full source path is available. The pipeline's execution setting permits the existing loopback-only validator; it does not permit a model to issue browser commands.
+Only use the local fixture and a finding whose full source path is available. Only the deterministic validator executes browser actions.
 
 ```bash
 ./.venv/bin/python scripts/run_pcrawler_pipeline.py \
@@ -73,7 +73,7 @@ The report generator refuses to overwrite an existing file, escapes dynamic cont
 
 ## Optional local Qwen
 
-The deterministic path works without a model. For optional model-assisted exploration, analysis, or planning, use an already running local Ollama instance with `qwen2.5:3b`. Do not launch another server if Ollama is already available.
+For optional model-assisted exploration, analysis or planning, run Ollama locally with `qwen2.5:3b` or `qwen2.5:7b`.
 
 ```bash
 export PCRAWLER_LLM_BASE_URL=http://127.0.0.1:11434/v1
@@ -94,6 +94,6 @@ Qwen output is a proposal. Existing contracts and deterministic fallback behavio
 
 ## Outputs and shutdown
 
-Pipeline artifacts are written into a new `data/raw/<run-id>/` directory. Evaluation artifacts remain under `data/raw/research_evaluation/`. Keep newly generated HTML in its run directory under `data/raw/`, which Git ignores. The dashboard serves the reviewed HTML examples from `web_backend/reports/`.
+Pipeline artifacts are written into a new `data/raw/<run-id>/` directory. Evaluation artifacts remain under `data/raw/research_evaluation/`. Keep generated reports in their local run directories. They may contain sensitive evidence.
 
 Stop the local fixture with Ctrl-C. Playwright contexts are closed by their owning crawler/validator processes when they exit normally or are interrupted. The CLI terminates only subprocesses it started; it does not stop Ollama or other services.

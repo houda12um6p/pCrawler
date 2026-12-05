@@ -236,13 +236,13 @@ def create_app(overrides=None):
 
     @app.get("/api/v1/supplementary-evaluation")
     def supplementary():
-        from .supplementary import supplementary_evaluation
+        from .evaluation import supplementary_evaluation
 
         return jsonify(supplementary_evaluation())
 
     @app.get("/api/v1/supplementary-evaluation/download")
     def download_supplementary():
-        from .supplementary import supplementary_evaluation
+        from .evaluation import supplementary_evaluation
 
         result = supplementary_evaluation()
         if not result["available"]:

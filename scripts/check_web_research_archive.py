@@ -7,11 +7,11 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from web_backend.jobs import argv_for_job, validate_job_config
-from web_backend import supplementary
+from web_backend import evaluation
 
 
 def main():
-    data = supplementary.supplementary_evaluation()
+    data = evaluation.supplementary_evaluation()
     assert data["available"] and data["model_requests"] == 80 and len(data["runs"]) == 90
     assert [item["hits"] for item in data["exploration"]] == [27, 36, 31, 31, 36]
     assert all((item["crawls"], item["opportunities"]) == (18, 72) for item in data["exploration"])
@@ -37,8 +37,8 @@ def main():
         assert raw["cases"] == guarded["cases"] == 16 and raw["accuracy"] == correct / 16
         assert (guarded["accuracy"], guarded["accepted_proposals"], guarded["fallback_count"]) == (1, 0, 16)
     assert "data/raw/" not in str(data)
-    with tempfile.TemporaryDirectory() as folder, patch.object(supplementary, "EXPORT", Path(folder)):
-        assert supplementary.supplementary_evaluation() == {"available": False}
+    with tempfile.TemporaryDirectory() as folder, patch.object(evaluation, "EXPORT", Path(folder)):
+        assert evaluation.supplementary_evaluation() == {"available": False}
     config = validate_job_config({"fixture_id": "research_store", "seed": 43, "max_expansions": 16, "max_depth": 3, "wall_clock_seconds": 90})
     command = argv_for_job(config, "data/raw/check", "python", "scripts/run_pcrawler_pipeline.py")
     for field, value in {"--target-url": "http://127.0.0.1:8000/research-store", "--seed": "43", "--max-expansions": "16", "--max-depth": "3", "--wall-clock-seconds": "90"}.items():

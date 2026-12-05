@@ -1,4 +1,4 @@
-﻿# Reproducibility guide
+# Reproducibility guide
 
 ## Verify the published results
 
@@ -12,7 +12,7 @@ This check reads the submitted [evaluation exports](../data/evaluation/) and ver
 
 ## Reproduce the paper experiments
 
-A fresh measurement needs the original study archive, including the prior artifacts and exact source files verified by the frozen runner. The runner and setup instructions are recorded at Git revision `e675d77395db9055c7b3be1d9350d100c5e08f21` under `experiments/additional_evaluation/local_reduced/`. A checkout of that revision supplies the runner. The study archive supplies the original bytes and prior run records required by its artifact-hash checks.
+Fresh measurements require the original study archive. The frozen runner checks the exact source files and prior run records against their recorded hashes. The runner and setup instructions are available under `experiments/additional_evaluation/local_reduced/` at revision `e675d77395db9055c7b3be1d9350d100c5e08f21`.
 
 Follow `MACOS_TERMINAL.md` in that study source to set up the fixture wrapper and dedicated loopback Ollama server. Register a new session with `run_local.py init`, then follow its phase commands for `C`, `D`, and `D_llm`. Keep the original archive and its artifact hashes intact. Save new measurements in the newly registered session. The [recorded protocol](../data/evaluation/protocol_reduced_m3_v1.json) specifies inputs, model settings, phases and limits.
 

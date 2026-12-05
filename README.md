@@ -1,14 +1,8 @@
-﻿# pCrawler
+# pCrawler
 
 pCrawler measures browser API activity during interactions with controlled websites. It explores pages, records selected Canvas and WebGL calls, and tests whether eligible observations recur after a specific interaction path. Its research goals are to compare exploration strategies under fixed budgets and to measure when guarded local language models contribute to behavior analysis or validation planning.
 
-## Project structure
-
-- `fixtures/` contains the controlled websites and their ground truth.
-- `instrumentation/` records selected browser API calls. `scripts/` runs the crawler, replay, reports, and evaluations.
-- `agents/` contains optional Qwen exploration, behavior analysis, and validation planning. Analysis and planning have deterministic defaults and fallbacks.
-- `web/` contains the React dashboard. `web_backend/` provides the authenticated Flask API and a separate worker that runs one experiment at a time.
-- `data/benchmarks/` contains benchmark definitions. `data/evaluation/` contains the published evaluation exports.
+The Playwright crawler records browser calls on controlled fixtures. Optional Qwen agents guide exploration, interpret evidence and propose replay plans. Deterministic analysis and planning are the defaults. The authenticated React dashboard uses a Flask API and a separate worker that runs one experiment at a time.
 
 An API observation records a call. A behavior interpretation estimates its possible purpose. A reproducible action association shows that an observation recurred under the controlled replay conditions. The fixtures provide known labels for evaluation, and the findings apply to those conditions.
 
@@ -43,7 +37,7 @@ python -m web_backend.worker
 npm --prefix web run dev
 ```
 
-Sign in at `http://127.0.0.1:5173/`. Keep the services on loopback. Accounts, sessions, and live experiment artifacts are stored in the Git-ignored `data/web_platform/` directory.
+Sign in at `http://127.0.0.1:5173/`. Keep the services on loopback. Accounts, sessions and experiment data are stored locally in `data/web_platform/`.
 
 To demonstrate controlled replay, choose **New experiment**, select **Dynamic Panels replay**, and submit. Open the experiment to follow its progress, then review the findings and download the HTML report. The replay compares full-path, prefix-only, and no-action trials. The Research-store and Feedback-benchmark presets demonstrate exploration on the two evaluation fixtures.
 
@@ -57,7 +51,7 @@ export PCRAWLER_LLM_MODEL=qwen2.5:7b
 export PCRAWLER_LLM_TIMEOUT=60
 ```
 
-Use `qwen2.5:3b` to select the smaller model. Select Qwen exploration or enable behavior analysis and validation planning in the experiment form. A configured endpoint enables the controls. Contracts and evidence guards still govern model proposals.
+Use `qwen2.5:3b` to select the smaller model. Select Qwen exploration or enable behavior analysis and validation planning in the experiment form. Contracts and evidence guards govern all model proposals.
 
 ## Evaluation and academic material
 

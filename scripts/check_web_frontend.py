@@ -63,7 +63,7 @@ def main():
 
         sys.path.insert(0, str(ROOT))
         from web_backend.research_data import load_historical_records
-        from web_backend.supplementary import supplementary_evaluation
+        from web_backend.evaluation import supplementary_evaluation
 
         # The browser only sees intercepted responses. Curated history makes the test screenshots representative.
         history = load_historical_records()["experiments"]

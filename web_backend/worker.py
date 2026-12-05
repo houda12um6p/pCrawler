@@ -125,7 +125,7 @@ def execute_job(app, job, worker_id):
         raw_config = json.loads(job["config_json"])
         input_config = {key: raw_config[key] for key in INPUT_FIELDS if key in raw_config}
         config = validate_job_config(input_config, llm_available=app.config["LLM_AVAILABLE"])
-        if raw_config != config:
+        if {"seed": 42, **raw_config} != config:
             raise ValueError("Stored experiment settings do not match the server validation contract")
         expected_rel = (app.config["DATA_ROOT_REL"] / "runs" / job_id).as_posix()
         if job["output_rel"] != expected_rel:

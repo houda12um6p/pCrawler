@@ -63,6 +63,7 @@ def main():
 
         sys.path.insert(0, str(ROOT))
         from web_backend.research_data import load_historical_records
+        from web_backend.supplementary import supplementary_evaluation
 
         # The browser only sees intercepted responses. Curated history makes the test screenshots representative.
         history = load_historical_records()["experiments"]
@@ -111,6 +112,9 @@ def main():
                 state["authenticated"] = False
                 reply(route, value={"authenticated": False})
                 return
+            if path == "/api/v1/supplementary-evaluation" and method == "GET":
+                reply(route, value={"available": False} if state["view"] == "empty" else supplementary_evaluation())
+                return
             if path == "/api/v1/experiments" and method == "GET":
                 if state["view"] == "error":
                     reply(route, 503, {"error": "Test data temporarily unavailable"})
@@ -122,7 +126,7 @@ def main():
                 payload = json.loads(request.post_data or "{}")
                 require(request.headers.get("x-csrf-token") == CSRF, "Experiment submission did not include CSRF")
                 require(len(request.headers.get("idempotency-key", "")) == 32, "Experiment submission omitted its idempotency key")
-                require("target_url" not in payload and set(payload) == {"fixture_id", "strategy", "max_states", "max_expansions", "max_findings", "max_browser_actions", "max_llm_calls", "validation_enabled", "ai_modes"}, "Experiment form sent an unsupported field")
+                require("target_url" not in payload and set(payload) == {"fixture_id", "strategy", "max_states", "max_expansions", "max_findings", "max_browser_actions", "max_llm_calls", "validation_enabled", "ai_modes", "seed", "max_depth", "wall_clock_seconds"}, "Experiment form sent an unsupported field")
                 state["created"] += 1
                 job_id = FIRST_JOB if state["created"] == 1 else SECOND_JOB
                 reply(route, 202, {"job_id": job_id[4:], "experiment_id": job_id, "status": "queued", "created": True})
@@ -194,35 +198,27 @@ def main():
             page.get_by_label("Password").fill("sample-password")
             page.get_by_role("button", name="Sign in").click()
             page.get_by_role("heading", name="Overview", exact=True).wait_for()
-            metrics = page.locator(".overview-metric strong").all_text_contents()
-            require(metrics[:3] == ["0", str(len(history)), str(len(findings))], "Overview totals differ from the supplied records")
-            require(sum(map(int, page.locator(".outcome-legend strong").all_text_contents())) == len(history), "Outcome counts do not reconcile")
-            require(page.locator(".chart-column").count() == len(history), "Findings chart uses a different record population")
-            require(page.locator(".condition-bar").count() == 3, "Verified observation is missing a replay condition")
-            for name, duration in [("Project-environment reproduction", "37.08 s"), ("Qwen exploration attempt", "9.92 s")]:
-                page.locator(".recent-table tbody tr").filter(has_text=name).get_by_text(duration, exact=True).wait_for()
+            page.get_by_text("Exploration crawls", exact=True).wait_for()
+            require(page.locator(".evaluation-metrics strong").all_text_contents()[:4] == ["90", "80", "5", "2"], "Latest archive metrics changed")
             capture(page, "overview")
             for width, height in [(1440, 900), (1280, 800), (390, 844)]:
                 page.set_viewport_size({"width": width, "height": height})
+                require(page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Overview overflow at {width}px")
                 capture(page, f"overview-{width}")
-                require(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"Overview overflow at {width}px")
-                if width == 390:
-                    chart = page.locator(".findings-chart-scroll")
-                    require(chart.evaluate("node => node.scrollWidth <= node.clientWidth"), "Mobile findings chart clips experiment bars")
-                    require(chart.get_by_role("link").count() == len(history), "Mobile chart drops experiment links")
-                    require(chart.locator(".chart-mobile-axis").get_by_text("0", exact=True).is_visible(), "Mobile chart lost its zero origin")
-                    require(all(chart.locator(".chart-count").nth(i).is_visible() for i in range(len(history))), "Mobile chart hides counts")
-                    chart.get_by_role("link").last.click()
-                    page.get_by_role("heading", name="Experiment detail", exact=True).wait_for()
-                    nav_home = page.get_by_role("navigation", name="Primary navigation")
-                    nav_home.get_by_role("link", name="Overview", exact=True).click()
-                    page.get_by_role("heading", name="Overview", exact=True).wait_for()
             page.set_viewport_size({"width": 1550, "height": 992})
             nav = page.get_by_role("navigation", name="Primary navigation")
-            page.get_by_role("link", name="View all").click()
-            page.get_by_role("heading", name="Experiments", exact=True).wait_for()
-            nav.get_by_role("link", name="Overview", exact=True).click()
-            page.locator(".overview-create").click()
+            page.get_by_role("link", name="Explore evaluation", exact=True).click()
+            page.get_by_role("heading", name="Exploration strategy comparison").wait_for()
+            page.get_by_label("Fixture").select_option("/research-store")
+            page.get_by_label("Seed").select_option("43")
+            page.get_by_label("Expansion cap").select_option("8")
+            page.get_by_text("5 matching runs", exact=True).wait_for()
+            page.get_by_role("button", name="LLM evaluation").click()
+            page.get_by_text("Undefined", exact=True).first.wait_for()
+            page.get_by_role("button", name="Archive").click()
+            for name, duration in [("Project-environment reproduction", "37.08 s"), ("Qwen exploration attempt", "9.92 s")]:
+                page.locator(".experiment-table tbody tr").filter(has_text=name).get_by_text(duration, exact=True).wait_for()
+            nav.get_by_role("link", name="New experiment", exact=True).click()
             page.get_by_role("heading", name="New experiment", exact=True).wait_for()
             for page_name in ["Experiments", "Findings", "Reports"]:
                 nav.get_by_role("link", name=page_name, exact=True).click()
@@ -231,6 +227,7 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 require(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"{page_name} overflow on mobile")
                 if page_name == "Findings":
+                    page.get_by_role("button", name="Archive", exact=True).click()
                     exact_id = findings[0]["findingId"]
                     link = page.get_by_role("link", name=f"Open finding {exact_id}", exact=True)
                     require(link.get_attribute("title") == exact_id and link.inner_text() != exact_id, "Finding identifier is not shortened with an exact reference")
@@ -242,14 +239,16 @@ def main():
                     require(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Finding detail overflows on mobile")
                     capture(page, "finding-detail-390")
                 if page_name == "Reports":
+                    page.get_by_role("button", name="Archive reports", exact=True).click()
                     report = page.locator(".report-row").filter(has_text="Controlled deterministic experiment")
                     report.get_by_role("link", name="Deterministic ablation", exact=True).wait_for()
                     require(report.get_by_role("link", name="AI exploration ablation").count() == 0, "Deterministic HTML still linked to AI exploration")
                     require(report.get_by_role("link", name="Download report", exact=True).get_attribute("href") ==
                             "/api/v1/reports/historical-controlled/download", "Deterministic HTML download is unavailable")
                     nav.get_by_role("link", name="Experiments", exact=True).click()
+                    page.get_by_role("button", name="Archive", exact=True).click()
                     page.get_by_role("link", name="AI exploration ablation", exact=False).first.click()
-                    page.get_by_text("No historical HTML report available for this experiment.", exact=True).wait_for()
+                    page.get_by_text("Report unavailable for this investigation.", exact=True).wait_for()
                     finding = next(item for item in findings if item["experimentId"] == "history-ablation-ai-exploration")
                     page.get_by_role("link", name=f"Open finding {finding['findingId']}", exact=True).click()
                     page.get_by_role("heading", name="Finding detail", exact=True).wait_for()
@@ -258,9 +257,9 @@ def main():
             page.get_by_label("Research fixture").select_option("dynamic_panels")
             capture(page, "new-experiment")
             require(page.get_by_label("Exploration strategy").locator("option[value=agent]").is_disabled(), "Qwen exploration was enabled without a configured local model")
-            require(page.get_by_label("Behavior Analysis proposal with existing contract and fallback").is_disabled(), "Qwen analysis was enabled without a configured local model")
+            require(page.get_by_label("AI behavior analysis").is_disabled(), "Qwen analysis was enabled without a configured local model")
             page.get_by_label("Exploration strategy").select_option("bfs")
-            page.get_by_label("Request the existing full-path, prefix-only and no-action validation protocol").check()
+            page.get_by_label("Enable controlled replay").check()
             page.get_by_role("button", name="Submit experiment").click()
             page.get_by_role("heading", name="Experiment detail", exact=True).wait_for()
             page.get_by_text("HTMLCanvasElement.prototype.toDataURL").wait_for(timeout=8000)
@@ -285,13 +284,13 @@ def main():
             state["view"] = "empty"
             page.goto(ORIGIN + "/#/overview")
             page.reload()
-            page.get_by_text("No completed reproducible validation is available.").wait_for()
+            page.get_by_text("Research evaluation unavailable.").wait_for()
             state["view"] = "error"
             page.reload()
             page.get_by_role("heading", name="Research data unavailable").wait_for()
             state["view"] = "history"
             page.get_by_role("button", name="Retry").click()
-            page.get_by_role("heading", name="Recent experiments").wait_for()
+            page.get_by_role("heading", name="Pooled discovery recall").wait_for()
             page.get_by_label("Account menu").focus()
             page.keyboard.press("Enter")
             page.get_by_role("button", name="Sign out").wait_for()

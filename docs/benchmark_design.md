@@ -6,6 +6,6 @@ Version 1.0 has 10 route-level scenarios: 3 development routes and 7 held-out ro
 
 The suite is a heterogeneous set of ten local routes, not ten independently authored websites. Some routes contain multiple target tuples; a tuple is counted once per run regardless of repeated calls. Ground-truth purpose describes fixture behavior. Canvas or WebGL use alone is not fingerprinting evidence.
 
-The development split is for integration and evaluator verification. The held-out route split was frozen in the versioned JSON files before Phase 29 held-out scoring. If any algorithm or expected target is changed after reviewing held-out results, these held-out results become development evidence and a fresh fixture split is needed for a generalization claim.
+The development split is for integration and evaluator verification. The held-out route split was frozen in the versioned JSON files before held-out scoring. If any algorithm or expected target is changed after reviewing held-out results, these held-out results become development evidence and a fresh fixture split is needed for a generalization claim.
 
 Run `./.venv/bin/python scripts/check_research_benchmark.py` to validate split uniqueness, template routes, supported API calls, path references, constructed labels and label isolation. Run `scripts/run_research_evaluation.py` with fixed split, strategy list, seeds, repetitions and limits, then score its immutable run manifest with `scripts/score_research_evaluation.py`.

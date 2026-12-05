@@ -28,7 +28,7 @@ The crawl-facing manifest contains route and resource limits only. The separate 
 
 The initial run budget is bounded by explicit scenario, strategy, repetition and maximum-run flags. Any resource-limited run count is reported as exploratory, without significance claims. Reproducible runs retain per-run seed, route, limits, strategy, model identifier, safety scope, code revision if available, status, runtime and source artifact path.
 
-Historical Phase 28 timing reconstructed from files is not used as precise Phase 29 runtime. Historical benchmark values may be reported as context only. New timed runs use wall-clock measurement around the actual process invocation.
+Use wall-clock measurement around the actual process invocation for new timed runs. Use reconstructed historical timings only as context.
 
 ## Reproduction
 

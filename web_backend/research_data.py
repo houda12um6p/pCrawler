@@ -10,6 +10,8 @@ from .storage import connect
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = {
+    "research_store": {"label": "Research-store", "route": "/research-store", "description": "Controlled product, gallery, and viewer paths used in the exploration evaluation.", "validation_supported": True},
+    "feedback_benchmark": {"label": "Feedback-benchmark", "route": "/feedback-benchmark", "description": "Controlled branching routes used to compare exploration under different caps.", "validation_supported": True},
     "dynamic_panels": {
         "label": "Dynamic panels",
         "route": "/dynamic-panels",
@@ -18,8 +20,8 @@ FIXTURES = {
     }
 }
 HISTORICAL_REPORTS = {
-    "phase30_clean_reproduction.html": ("historical-phase30-clean", "Phase 30 clean-environment reproduction"),
-    "phase30_reproduction.html": ("historical-phase30-repeat", "Phase 30 project-environment reproduction"),
+    "phase30_clean_reproduction.html": ("historical-phase30-clean", "Clean-environment reproduction"),
+    "phase30_reproduction.html": ("historical-phase30-repeat", "Project-environment reproduction"),
     "complete_controlled.html": ("historical-controlled", "Controlled deterministic experiment"),
     "deterministic_fallback.html": ("historical-fallback", "Behavior-analysis fallback example"),
     "incomplete_run.html": ("historical-incomplete", "Incomplete exploration attempt")
@@ -173,12 +175,15 @@ def _normalized_live_findings(report, job_id):
                 "decisionSource": plan.get("decision_source", plan.get("plan_origin")),
                 "status": execution.get("status", validation.get("status"))
             }
+        precheck = plan.get("precheck") if isinstance(plan.get("precheck"), dict) else {}
         result.append({
+            "replayEligible": precheck.get("eligible") if isinstance(precheck.get("eligible"), bool) else None,
             "findingId": public_id,
             "sourceFindingId": finding_id,
             "apiMethod": _safe_text(observation.get("api_method"), 160),
             "observationCategory": observation.get("observation_kind") if observation.get("observation_kind") in OBSERVATION_CATEGORIES else "unknown",
             "eventCount": _safe_count(observation.get("event_count")),
+            "timestampsMs": [n for n in (observation.get("timestamps_ms") or [])[:20] if type(n) in (int, float)] if isinstance(observation.get("timestamps_ms"), list) else [],
             "interactionPath": path,
             "provenance": _provenance(context.get("callsite_provenance")),
             "analysis": {
@@ -190,6 +195,7 @@ def _normalized_live_findings(report, job_id):
                 "supportingEvidence": _safe_text_list(analysis.get("supporting_evidence")),
                 "missingEvidence": _safe_text_list(analysis.get("missing_evidence")),
                 "limitations": _safe_text_list(analysis.get("limitations")),
+                "contradictingEvidence": _safe_text_list([entry.get("statement") for entry in analysis["contradictory_evidence"][:12] if isinstance(entry, dict)]) if isinstance(analysis.get("contradictory_evidence"), list) else [],
                 "fallbackUsed": bool(raw_analysis.get("fallback_used"))
             } if raw_analysis or classification else None,
             "validation": validation_data,
@@ -268,6 +274,7 @@ def _live_record(row, data_root, report=None):
         "apiObservationEvents": exploration.get("api_events"),
         "elapsedSeconds": elapsed,
         "modelUsage": model_usage,
+        "stages": [{"name": _safe_text(item.get("name"), 80), "status": _safe_text(item.get("status"), 40)} for item in report.get("stages", []) if isinstance(item, dict)] if isinstance(report.get("stages"), list) else [],
         "errors": errors,
         "reportPath": f"/api/v1/reports/job-{job_id}/download" if report_file else None,
         "reportReference": {"id": "job-" + job_id, "name": "pCrawler experiment report"} if report_file else None,

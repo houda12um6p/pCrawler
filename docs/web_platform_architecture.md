@@ -40,4 +40,4 @@ The default data root is `data/web_platform/`. `PCRAWLER_PLATFORM_DATA_DIR` may 
 
 ## Local versus hosted boundary
 
-The backend's built-in Flask server is for loopback development only. The worker is a separate process but currently shares the host and Python environment. Playwright routing and loopback checks are application controls, not a complete OS or container network sandbox. Phase 32.6 must add private service networking, HTTPS, production WSGI serving, container/process isolation, persistent storage policy, backups and deployment-specific security tests before any network exposure.
+The backend's built-in Flask server is for loopback development only. The worker is a separate process but currently shares the host and Python environment. Playwright routing and loopback checks are application controls, not a complete OS or container network sandbox. The submitted dashboard runs on loopback. Its deployment and verification instructions cover local use.

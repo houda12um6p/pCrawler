@@ -1,6 +1,7 @@
 # Python
 .venv/
 venv/
+.venv-*/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -14,6 +15,7 @@ htmlcov/
 .env.*
 !.env.example
 !.env.*.example
+.session_secret
 *.pem
 *.key
 *.p12
@@ -43,6 +45,23 @@ traces/
 web/node_modules/
 web/dist/
 npm-debug.log*
+
+# Local project and workspace artifacts
+/.codex/
+/.codex.json
+/AGENTS.md
+/dashboard_reference_not_to_add_nor_push.svg
+/dashboard_reference_not_to_add_nor_push_image.png
+*.gguf
+*.safetensors
+.ollama/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
 
 # OS and editor files
 .DS_Store

@@ -17,7 +17,7 @@ Scenarios cover final-action observations, prefix events, allowlisted links, int
 
 All cases are authored planning scenarios. `controlled_fixture_spec` identifies cases whose expected protocol behavior is based on local fixture specifications; it is not an independent expert label or a claim that every benchmark outcome was separately browser-executed. `constructed_protocol_case` cases test contract rules. No benchmark answer is derived from Qwen. The exact model-facing input hash check rejects duplicates across splits; cases have distinct finding IDs and scenario content. The benchmark check also verifies case ordering, decision labels, budgets, and that ground-truth fields and raw URLs are absent from model input.
 
-Some controlled fixture outcome metadata supports equal-budget selection accounting. This is a simulated selection measure from scenario specifications, not a result of browser executions on all 24 cases. One separate loopback end-to-end demonstration is reported in `validation_agent_report.md`.
+Some controlled fixture outcome metadata supports equal-budget selection accounting. This is a simulated selection measure from scenario specifications, not a result of browser executions on all 24 cases. Use the [controlled replay quick start](quickstart.md#execute-controlled-validation-explicitly) for a separate loopback demonstration.
 
 ## Comparison method
 

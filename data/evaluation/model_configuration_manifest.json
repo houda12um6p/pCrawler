@@ -1,0 +1,15 @@
+{
+  "selected_tags": [
+    "qwen2.5:3b",
+    "qwen2.5:7b"
+  ],
+  "selection_rationale": "User-selected same-family size comparison before reduced held-out evaluation. Official Ollama default tags are Q4_K_M, approximately 1.9 GB and 4.7 GB of weights. Exact installed manifests and effective settings must be registered locally before requests. No held-out selection or prompt tuning.",
+  "status": "User-selected tags; exact local digests and compatibility pending",
+  "parallel_requests": 1,
+  "resident_models": 1,
+  "temperature": 0.1,
+  "request_timeout_seconds": 60,
+  "context_length": 4096,
+  "remote_inference": false,
+  "automatic_downloads": false
+}

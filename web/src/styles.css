@@ -355,3 +355,21 @@ code { font-family: "Cascadia Code", Consolas, "Liberation Mono", monospace; ove
   .report-row > div { flex-basis: 100%; }
   .form-grid, .form-targets, .finding-structure, .analysis-columns { grid-template-columns: 1fr; }
 }
+
+.evaluation-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
+.evaluation-tabs [aria-pressed="true"] { background: #e1ebf0; border-color: #0b587b; color: #084666; }
+.evaluation-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 18px; margin: 18px 0 24px; }
+.evaluation-metrics strong, .evaluation-metrics span { display: block; }
+.evaluation-metrics strong { font-size: 27px; }
+.evaluation-metrics span { color: var(--muted); font-size: 13px; }
+.evaluation-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.evaluation-chart { margin: 0; min-width: 0; }
+.evaluation-bar { display: grid; grid-template-columns: minmax(90px, 1.15fr) minmax(32px, 1fr) 58px; gap: 8px; align-items: center; margin: 9px 0; font-size: 13px; }
+.evaluation-bar strong { text-align: right; }
+.evaluation-track { height: 8px; background: #e6e6e2; border-radius: 4px; overflow: hidden; }
+.evaluation-track span { display: block; background: #0b587b; height: 100%; }
+@media (max-width: 850px) { .evaluation-charts { grid-template-columns: 1fr; } }
+
+.evaluation-tabs .archive-tab { margin-inline-start: auto; }
+.availability-note { margin-inline-start: 8px; font-size: 12px; font-weight: 500; }
+.evaluation-charts + .content-section { margin-top: 18px; }

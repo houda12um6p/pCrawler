@@ -2,7 +2,7 @@
 
 ## Supported setup
 
-The verified research environment is WSL2 Ubuntu with Python 3.14.4, a project virtual environment, Flask, Playwright, and Playwright Chromium. Other Linux versions may work but have not been validated in the Phase 30 smoke run. Deterministic use does not require Ollama.
+The verified research environment is WSL2 Ubuntu with Python 3.14.4, a project virtual environment, Flask, Playwright, and Playwright Chromium. Other Linux versions may work but were outside the verification environment. Deterministic use does not require Ollama.
 
 ## Install
 
@@ -69,7 +69,7 @@ Use the `pipeline_report.json` path printed by the CLI:
   --output data/raw/<run-id>/report.html
 ```
 
-The report generator refuses to overwrite an existing file, escapes dynamic content, removes URL query strings, and does not load external resources. Reviewed, tracked Phase 30 HTML examples are in `data/reports/phase30_20261128/`: completed controlled validation, Qwen fallback, incomplete exploration, and a clean-environment reproduction.
+The report generator refuses to overwrite an existing file, escapes dynamic content, removes URL query strings, and does not load external resources. Reviewed HTML examples are in `web_backend/reports/`: completed controlled validation, Qwen fallback, incomplete exploration, and a clean-environment reproduction.
 
 ## Optional local Qwen
 
@@ -94,6 +94,6 @@ Qwen output is a proposal. Existing contracts and deterministic fallback behavio
 
 ## Outputs and shutdown
 
-Pipeline artifacts are written into a new `data/raw/<run-id>/` directory. Evaluation artifacts remain under `data/raw/research_evaluation/`. Keep newly generated HTML in its run directory under `data/raw/`, which Git ignores. The reviewed HTML examples under `data/reports/phase30_20261128/` are tracked.
+Pipeline artifacts are written into a new `data/raw/<run-id>/` directory. Evaluation artifacts remain under `data/raw/research_evaluation/`. Keep newly generated HTML in its run directory under `data/raw/`, which Git ignores. The dashboard serves the reviewed HTML examples from `web_backend/reports/`.
 
 Stop the local fixture with Ctrl-C. Playwright contexts are closed by their owning crawler/validator processes when they exit normally or are interrupted. The CLI terminates only subprocesses it started; it does not stop Ollama or other services.

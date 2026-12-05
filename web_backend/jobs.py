@@ -14,7 +14,7 @@ from .storage import connect, transaction, utc_now
 
 MAX_QUEUED_JOBS = 4
 MAX_ACTIVE_JOBS = 1
-MAX_EXPANSIONS = 12
+MAX_EXPANSIONS = 16
 MAX_STATES = 20
 MAX_FINDINGS = 10
 MAX_BROWSER_ACTIONS = 120
@@ -22,7 +22,7 @@ MAX_LLM_CALLS = 8
 MAX_WALL_SECONDS = 600
 ALLOWED_STRATEGIES = {"bfs", "random", "novelty", "fp_guided", "agent"}
 ALLOWED_AI_MODES = {"behavior_analysis", "validation_planning"}
-INPUT_FIELDS = {"fixture_id", "strategy", "max_states", "max_expansions", "max_findings", "max_browser_actions", "max_llm_calls", "validation_enabled", "ai_modes"}
+INPUT_FIELDS = {"fixture_id", "strategy", "max_states", "max_expansions", "max_findings", "max_browser_actions", "max_llm_calls", "validation_enabled", "ai_modes", "seed", "max_depth", "wall_clock_seconds"}
 TERMINAL_STATUSES = {"completed", "failed", "canceled", "interrupted"}
 
 
@@ -49,6 +49,11 @@ def validate_job_config(value, llm_available=False):
         "max_browser_actions": (value.get("max_browser_actions", 120), 1, MAX_BROWSER_ACTIONS),
         "max_llm_calls": (value.get("max_llm_calls", 0), 0, MAX_LLM_CALLS)
     }
+    numeric.update({
+        "seed": (value.get("seed", 42), 42, 44),
+        "max_depth": (value.get("max_depth", 2), 0, 3),
+        "wall_clock_seconds": (value.get("wall_clock_seconds", MAX_WALL_SECONDS), 30, MAX_WALL_SECONDS),
+    })
     result = {}
     for name, (number, minimum, maximum) in numeric.items():
         if isinstance(number, bool) or not isinstance(number, int) or not minimum <= number <= maximum:
@@ -76,8 +81,9 @@ def validate_job_config(value, llm_available=False):
         "max_llm_calls": result["max_llm_calls"],
         "validation_enabled": validation_enabled,
         "ai_modes": sorted(modes),
-        "max_depth": 2,
-        "wall_clock_seconds": MAX_WALL_SECONDS
+        "seed": result["seed"],
+        "max_depth": result["max_depth"],
+        "wall_clock_seconds": result["wall_clock_seconds"]
     }
 
 
@@ -211,7 +217,7 @@ def argv_for_job(config, output_rel, python_executable, script_path):
         "--max-validations", "1" if config["validation_enabled"] else "0",
         "--max-browser-actions", str(config["max_browser_actions"]),
         "--wall-clock-seconds", str(config["wall_clock_seconds"]),
-        "--seed", "42"
+        "--seed", str(config.get("seed", 42))
     ]
     if "behavior_analysis" in config["ai_modes"]:
         command.append("--behavior-analysis-qwen")

@@ -46,11 +46,6 @@ export async function loadResearchData() {
 }
 
 
-export function getExperiment(data, id) {
-  return data.experiments.find((experiment) => experiment.id === id) || null;
-}
-
-
 export function getFinding(data, id) {
   return data.findings.find((finding) => finding.findingId === id) || null;
 }

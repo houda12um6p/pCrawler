@@ -1,74 +1,30 @@
-# Reproducibility guide
+﻿# Reproducibility guide
 
-## Environment
+## Verify the published results
 
-The recorded environment is WSL2 Ubuntu, Python 3.14.4, Flask 3.1.3, Playwright 1.65.2, and Playwright Chromium. Install with `requirements.txt` and `python -m playwright install chromium` as described in [quickstart](quickstart.md). Local Qwen is optional; deterministic exploration, analysis, planning, validation and scoring do not require Ollama.
-
-## Controlled pipeline reproduction
-
-Start `./.venv/bin/python fixtures/app.py`, then run:
+Run from the repository root with Python available:
 
 ```bash
-./.venv/bin/python scripts/run_pcrawler_pipeline.py \
-  --target-url http://127.0.0.1:8000/dynamic-panels \
-  --strategy bfs --max-depth 2 --max-expansions 10 \
-  --max-states 20 --max-findings 10
+python scripts/check_web_research_archive.py
 ```
 
-The default uses deterministic agents and does not execute validation. To allow the bounded loopback validation protocol, add `--execute-validation --max-validations 1 --max-browser-actions 120`. The run still requires an eligible finding and sufficient budget.
+This check reads the submitted [evaluation exports](../data/evaluation/) and verifies the headline results from the [paper](paper/pCrawler_paper_houda_nour_aya.pdf). It uses saved records and makes no browser or model requests. The exploration export contains 90 completed crawls on Research-store and Feedback-benchmark, with five strategies, seeds 42–44, and caps 4, 8, and 16. Mean recall averages per-crawl recall. Pooled recall divides total matches by total target opportunities. The model exports contain 24 behavior cases and 16 planning cases per model, for 80 held-out requests. Raw and guarded views share those requests. Fallback decisions are counted separately from accepted model proposals.
 
-The previously documented controlled finding was observed at `HTMLCanvasElement.prototype.toDataURL` on `dynamic-panels` after `tab:Specifications` → `details:Technical Information`. Prior results are preserved under `data/raw/orchestrator/ablation_20261128T123832Z/`. The known validator assessment was `reproducible_action_associated`, with target events in all five full-path trials and no target events in prefix/no-action controls. Purpose remained unknown.
+## Reproduce the paper experiments
 
-Two separate controlled Phase 30 runs reproduced the same action association. Run `data/raw/phase30_reproduction_20261128T134735Z/` used the project's `.venv`; `data/raw/phase30_clean_reproduction_20261128T134956Z/` is documented as using a fresh virtual environment. The historical environment and browser setup were not independently verified. The available evidence does not establish independent external replication. Both completed one validation procedure with 15 condition trials: full path 5/5, prefix 0/5, no-action 0/5; Behavior Analysis remained `insufficient_evidence`, and source integrity was true. The HTML report for the clean-environment run is `data/reports/phase30_20261128/clean_environment_reproduction.html`.
+A fresh measurement needs the original study archive, including the prior artifacts and exact source files verified by the frozen runner. The runner and setup instructions are recorded at Git revision `e675d77395db9055c7b3be1d9350d100c5e08f21` under `experiments/additional_evaluation/local_reduced/`. A checkout of that revision supplies the runner. The study archive supplies the original bytes and prior run records required by its artifact-hash checks.
 
-The exact number of states, elapsed time, and browser timings may vary with browser and host load. A fresh run has a new run identifier. Never overwrite historical results.
+Follow `MACOS_TERMINAL.md` in that study source to set up the fixture wrapper and dedicated loopback Ollama server. Register a new session with `run_local.py init`, then follow its phase commands for `C`, `D`, and `D_llm`. Keep the original archive and its artifact hashes intact. Save new measurements in the newly registered session. The [recorded protocol](../data/evaluation/protocol_reduced_m3_v1.json) specifies inputs, model settings, phases and limits.
 
-Offline example reports are available at `data/reports/phase30_20261128/`: a completed controlled finding, a Qwen-to-baseline fallback, an incomplete exploration run, and the clean-environment reproduction.
+## Run the controlled fixtures
 
-## Phase 29 benchmark reproduction
+Follow the [quick start](quickstart.md) for a standalone Dynamic Panels crawl and explicit replay. The replay compares full-path, prefix-only, and no-action runs. The [controlled benchmark protocol](research_evaluation_protocol.md) documents the separate benchmark runner and scorer. The [behavior benchmark](behavior_analysis_benchmark.md) and [planning benchmark](validation_agent_benchmark.md) describe each agent's cases and scoring.
 
-Benchmark v1.0 manifests are under `data/benchmarks/pcrawler_research/`; labels are in the separate evaluation-only `ground_truth.json`. Integrity checks:
+## Interpret the evidence
 
-```bash
-./.venv/bin/python scripts/check_research_benchmark.py
-./.venv/bin/python scripts/check_research_evaluation.py
-```
+- The labels come from authored cases and controlled fixture code. They do not support estimates of public-web behavior or performance on unseen websites. Earlier benchmark versions had scenario exposure and class-correlated identifiers.
+- The exact scorer requires matching API, path and context. An earlier crawl observed the expected Canvas API after an extra dialog dismissal and therefore missed the frozen path label. An earlier development score corrected the handling of a saved initial-load observation.
+- Earlier planning summaries corrected two deferral decisions, changing baseline and guarded correctness from 14/16 to 16/16 with the same model requests. Equal-budget selection costs are simulated unless an actual replay is recorded. Reconstructed, crawl-only, wrapper and pipeline timings cover different intervals.
+- Some earlier records lack exact source-state or environment attestation, complete rejected responses, or stage timings. Separate local replay demonstrations reproduced a controlled action association. These runs establish reproducibility for that fixture and do not establish purpose or independent replication.
 
-Development smoke run:
-
-```bash
-./.venv/bin/python scripts/run_research_evaluation.py \
-  --split development --strategies bfs --repetitions 1 --max-runs 3
-```
-
-Score a specific new run directory and aggregate selected scored runs using the scripts' `--help` options:
-
-```bash
-./.venv/bin/python scripts/score_research_evaluation.py data/raw/research_evaluation/<run-id>
-./.venv/bin/python scripts/aggregate_research_evaluation.py --help
-```
-
-Do not pass ground-truth files to crawlers or agents. Held-out targets are fixture-defined and not expert-labeled. Phase 29 results are small controlled observations, not claims about public websites.
-
-## Frozen demonstration configuration
-
-| Setting | Value |
-| --- | --- |
-| Benchmark | pCrawler research v1.0 |
-| Fixture | `/dynamic-panels` on `127.0.0.1:8000` |
-| Strategy | BFS |
-| Maximum interaction depth | 2 |
-| Expansion budget | 10 |
-| State budget | 20 |
-| Findings | 10 |
-| Behavior Analysis | Deterministic baseline |
-| Validation planning | Deterministic baseline |
-| Validation execution | Disabled by default; explicit opt-in |
-| Validation protocol | Full-path, prefix-only, no-action, 5 repetitions when scheduled |
-| Network scope | Existing loopback HTTP validator rules |
-
-The expected observation is a controlled Canvas `toDataURL` call associated with the multi-step path. Purpose remains unknown. Qwen outputs, if explicitly enabled, are not expected to be byte-for-byte reproducible.
-
-## Historical outputs and interpretation
-
-Phase 29 aggregates and raw runs remain under `data/raw/research_evaluation/`; the latest documented aggregate is `aggregate_20261128T131226Z.json` and its CSV. They are historical evidence and are not regenerated by this guide. See `docs/scientific_evaluation_report.md` for actual scores, budgets, and limitations.
+Qwen was used in the reported experiments. Codex assisted with research reconciliation and drafting.

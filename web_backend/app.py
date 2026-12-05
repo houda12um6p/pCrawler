@@ -43,6 +43,11 @@ def _bool_env(name, default=False):
     return value.strip().casefold() in {"1", "true", "yes", "on"}
 
 
+def _configured_model_label(available):
+    model = os.environ.get("PCRAWLER_LLM_MODEL", "").strip()
+    return model if available and model in {"qwen2.5:3b", "qwen2.5:7b"} else None
+
+
 def _local_llm_available():
     base = os.environ.get("PCRAWLER_LLM_BASE_URL", "").strip()
     model = os.environ.get("PCRAWLER_LLM_MODEL", "").strip()
@@ -194,6 +199,7 @@ def create_app(overrides=None):
             "user": {"id": user["id"], "username": user["username"], "role": user["role"]},
             "csrf_token": auth.session_csrf(app.config["SESSION_SECRET"], raw_token),
             "llm_available": app.config["LLM_AVAILABLE"],
+            "model_label": _configured_model_label(app.config["LLM_AVAILABLE"]),
             "expires_at": expires.isoformat(timespec="seconds").replace("+00:00", "Z")
         })
         response.set_cookie(auth.SESSION_COOKIE, raw_token, httponly=True, secure=app.config["SESSION_COOKIE_SECURE"], samesite="Strict", path="/api/v1", max_age=auth.SESSION_HOURS * 3600)
@@ -210,6 +216,7 @@ def create_app(overrides=None):
             "csrf_token": auth.session_csrf(app.config["SESSION_SECRET"], g.raw_session_token),
             "expires_at": g.user["expires_at"],
             "llm_available": app.config["LLM_AVAILABLE"],
+            "model_label": _configured_model_label(app.config["LLM_AVAILABLE"]),
             "worker_available": jobs.worker_available(app.config["DATABASE_PATH"])
         })
 
@@ -226,6 +233,23 @@ def create_app(overrides=None):
     @app.get("/api/v1/fixtures")
     def fixtures():
         return jsonify({"fixtures": [{"id": key, **value} for key, value in research_data.FIXTURES.items()]})
+
+    @app.get("/api/v1/supplementary-evaluation")
+    def supplementary():
+        from .supplementary import supplementary_evaluation
+
+        return jsonify(supplementary_evaluation())
+
+    @app.get("/api/v1/supplementary-evaluation/download")
+    def download_supplementary():
+        from .supplementary import supplementary_evaluation
+
+        result = supplementary_evaluation()
+        if not result["available"]:
+            return jsonify({"error": "Evaluation export unavailable"}), 404
+        response = jsonify(result)
+        response.headers["Content-Disposition"] = "attachment; filename=pcrawler-evaluation-archive.json"
+        return response
 
     @app.get("/api/v1/experiments")
     def experiments():

@@ -1,10 +1,10 @@
 {
-  "sampleLabel": "Historical example data · selected, reviewed Phase 29–30 pipeline records",
+  "sampleLabel": "Reviewed examples from controlled investigations",
   "experiments": [
     {
       "id": "phase30-clean-reproduction",
       "runIdentifier": "phase30_clean_reproduction_20261128T134956Z",
-      "runGroup": "Phase 30 clean-environment reproduction",
+      "runGroup": "Clean-environment reproduction",
       "date": "2026-11-28T13:49:56Z",
       "targetFixture": "/dynamic-panels",
       "strategy": "bfs",
@@ -56,7 +56,7 @@
     {
       "id": "phase30-reproduction",
       "runIdentifier": "phase30_reproduction_20261128T134735Z",
-      "runGroup": "Phase 30 project-environment reproduction",
+      "runGroup": "Project-environment reproduction",
       "date": "2026-11-28T13:47:35Z",
       "targetFixture": "/dynamic-panels",
       "strategy": "bfs",
@@ -264,7 +264,7 @@
     {
       "id": "qwen-exploration-failed",
       "runIdentifier": "full_optional_qwen_20261128T1240",
-      "runGroup": "Phase 29 optional-agent attempt",
+      "runGroup": "Optional-agent investigation",
       "date": "2026-11-28T12:40:00Z",
       "targetFixture": null,
       "strategy": "agent",

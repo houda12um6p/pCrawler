@@ -1,84 +1,69 @@
-# pCrawler
+﻿# pCrawler
 
-pCrawler is an interaction-aware browser API observation and validation research system. It explores controlled web interfaces, records selected Canvas and WebGL API observations with interaction context, builds traceable evidence, and can replay eligible paths using a deterministic control protocol.
+pCrawler measures browser API activity during interactions with controlled websites. It explores pages, records selected Canvas and WebGL calls, and tests whether eligible observations recur after a specific interaction path. Its research goals are to compare exploration strategies under fixed budgets and to measure when guarded local language models contribute to behavior analysis or validation planning.
 
-An API call is not proof of fingerprinting, tracking, or malicious intent. The system reports observations and reproducibility separately from behavior-purpose hypotheses.
+## Project structure
 
-## Research workflow
+- `fixtures/` contains the controlled websites and their ground truth.
+- `instrumentation/` records selected browser API calls. `scripts/` runs the crawler, replay, reports, and evaluations.
+- `agents/` contains optional Qwen exploration, behavior analysis, and validation planning. Analysis and planning have deterministic defaults and fallbacks.
+- `web/` contains the React dashboard. `web_backend/` provides the authenticated Flask API and a separate worker that runs one experiment at a time.
+- `data/benchmarks/` contains benchmark definitions. `data/evaluation/` contains the published evaluation exports.
 
-1. **Exploration:** Playwright explores safe UI actions using BFS, Random, Novelty, FP-Guided, optional local Qwen selection, or experimental evidence feedback.
-2. **Evidence construction:** crawler observations become stable, privacy-conscious research findings.
-3. **Behavior Analysis:** a deterministic abstaining baseline is the default; optional local Qwen annotations pass existing contract and sufficiency guards.
-4. **Validation planning:** the deterministic planner is the default. Optional Qwen proposals cannot create browser commands or change authorization.
-5. **Controlled validation:** only when explicitly enabled, the existing validator compares full-path, prefix-only, and no-action trials in isolated contexts.
-6. **Reporting:** JSON evidence remains the machine-readable record; a local generator can produce a self-contained offline HTML report.
+An API observation records a call. A behavior interpretation estimates its possible purpose. A reproducible action association shows that an observation recurred under the controlled replay conditions. The fixtures provide known labels for evaluation, and the findings apply to those conditions.
 
-The agents have separate roles: Exploration chooses among discovered actions, Behavior Analysis annotates evidence conservatively, and Validation Planning requests an existing bounded protocol. Deterministic validation—not a model—executes browser replays.
+## Installation
 
-## Safety and scope
-
-The integrated pipeline defaults to a loopback fixture, BFS, deterministic analysis and planning, no Qwen calls, and no validation execution. The orchestrator accepts only loopback HTTP targets. The validator requires explicit authorization and enforces its exact-origin and GET/HEAD request restrictions, safe action resolution, popup blocking, and service-worker blocking. Browser routing is not an operating-system network sandbox; it does not prove containment of every browser-internal or system-level network channel.
-
-Use controlled fixtures for experiments. Do not infer that missing observations mean a site is benign or has no fingerprinting behavior. Do not treat validation of an action association as evidence of purpose.
-
-## Installation and quick start
-
-See [the quick-start guide](docs/quickstart.md) for supported WSL Ubuntu setup and verified commands. The deterministic pipeline does not require Ollama.
-
-The private local research workspace connects the React dashboard to a Flask API and a separate single-job worker. It supports approved fixture selection, bounded pipeline jobs, optional local Qwen proposals, explicit deterministic validation, live status, authenticated findings and report downloads. See the [web platform setup](docs/web_platform_local_setup.md), [architecture](docs/web_platform_architecture.md), and [security review](docs/web_platform_security_review.md). The current platform remains loopback-only and is not configured for public hosting.
+The documented setup uses Python 3.14, Playwright Chromium, and Bash on Linux or WSL. The dashboard also requires npm and Node.js 20.19+ or 22.12+ on a supported release line.
 
 ```bash
-./.venv/bin/python scripts/run_pcrawler_pipeline.py --help
-./.venv/bin/python scripts/run_pcrawler_pipeline.py
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+(cd web && npm ci)
 ```
 
-The second command uses `http://127.0.0.1:8000/dynamic-panels`; start the local fixture first. It creates a unique run directory under `data/raw/` and does not execute validation unless `--execute-validation` is supplied.
+## Run the crawler and dashboard
 
-For the web platform, initialize its private database and create an administrator with the trusted local command (the password is prompted securely):
+Start the fixture server with `python fixtures/app.py`. In a second terminal, activate the environment and run `python scripts/run_pcrawler_pipeline.py` for a deterministic Dynamic Panels crawl. Run `python scripts/run_pcrawler_pipeline.py --help` to see the supported options.
+
+For the dashboard, create a local administrator. The second command prompts for a password.
 
 ```bash
-./.venv/bin/python scripts/manage_web_user.py init-db
-./.venv/bin/python scripts/manage_web_user.py create-user --username researcher --role admin
+python scripts/manage_web_user.py init-db
+python scripts/manage_web_user.py create-user --username researcher --role admin
 ```
 
-Then start the fixture (`./.venv/bin/python fixtures/app.py`), API (`./.venv/bin/python -m web_backend.app`), worker (`./.venv/bin/python -m web_backend.worker`) and frontend (`cd web && npm ci && npm run dev`) in separate terminals. Open `http://127.0.0.1:5173/`. The complete instructions are in [docs/web_platform_local_setup.md](docs/web_platform_local_setup.md).
-
-## Evidence and reports
-
-- Unified evidence schema: [research evidence schema](docs/research_evidence_schema.md)
-- Architecture: [multi-agent architecture](docs/multi_agent_architecture.md)
-- Evaluation protocol and results: [protocol](docs/research_evaluation_protocol.md), [scientific report](docs/scientific_evaluation_report.md)
-- Security posture: [security review](docs/security_review.md)
-- Reproduction steps: [reproducibility guide](docs/reproducibility.md)
-- Pipeline outputs: `data/raw/<run-id>/`
-- Evaluation outputs: `data/raw/research_evaluation/`
-
-Generate an offline report from a completed pipeline report:
+Keep the fixture running. In separate terminals, start the API and worker with the Python environment activated, then start the frontend.
 
 ```bash
-./.venv/bin/python scripts/generate_research_report.py \
-  --input data/raw/<run-id>/pipeline_report.json \
-  --output data/reports/<run-id>.html
+python -m web_backend.app
+python -m web_backend.worker
+npm --prefix web run dev
 ```
 
-Generated reports are self-contained and do not load external assets.
+Sign in at `http://127.0.0.1:5173/`. Keep the services on loopback. Accounts, sessions, and live experiment artifacts are stored in the Git-ignored `data/web_platform/` directory.
 
-## Scientific results and limits
+To demonstrate controlled replay, choose **New experiment**, select **Dynamic Panels replay**, and submit. Open the experiment to follow its progress, then review the findings and download the HTML report. The replay compares full-path, prefix-only, and no-action trials. The Research-store and Feedback-benchmark presets demonstrate exploration on the two evaluation fixtures.
 
-The Phase 29 benchmark included ten controlled fixture routes: three development and seven held-out. In a one-run-per-route held-out comparison, BFS found 10/14 specified targets, Random 11/14, Novelty 10/14, and FP-Guided 10/14. Qwen and BFS each found 1/5 targets in one matched-budget comparison, while Qwen took 49.64 seconds versus 7.02 seconds. Feedback reordered candidates without improving yield in its tested scenario. Behavior Analysis and Validation Planning accepted no Qwen decisions in the controlled orchestrator ablation. These small constructed results establish no general superiority or real-world detection accuracy.
+## Optional local Qwen
 
-Reproduce the documented benchmark with [the evaluation protocol](docs/research_evaluation_protocol.md). Ground truth is fixture-defined; it is not independent expert labeling and does not establish real-site purpose.
+With Ollama running on loopback and the selected model installed, set these variables in both the API and worker terminals before starting them. For CLI inference, set them in the crawler terminal.
 
-## Project contents
+```bash
+export PCRAWLER_LLM_BASE_URL=http://127.0.0.1:11434/v1
+export PCRAWLER_LLM_MODEL=qwen2.5:7b
+export PCRAWLER_LLM_TIMEOUT=60
+```
 
-- `agents/`    exploration, analysis, validation planning, and orchestration.
-- `instrumentation/`    selected Canvas and WebGL call monitoring.
-- `fixtures/`    local controlled Flask pages and test behaviors.
-- `scripts/`    crawling, evidence, validation, evaluation, report, and check tools.
-- `docs/`    architecture, research methods, reports, security, and reproduction.
-- `data/benchmarks/`    controlled benchmark manifests and separate evaluation labels.
-- `web/`    authenticated research dashboard frontend.
-- `web_backend/`    Flask API, account/session handling, SQLite queue, normalized research views, and worker.
-- `data/web_platform/`    private account metadata, live pipeline output and generated reports; ignored by Git.
+Use `qwen2.5:3b` to select the smaller model. Select Qwen exploration or enable behavior analysis and validation planning in the experiment form. A configured endpoint enables the controls. Contracts and evidence guards still govern model proposals.
 
-Raw evidence under `data/raw/` and browser session data are ignored by Git by default. Reviewed Phase 30 HTML examples are retained under `data/reports/phase30_20261128/`. Review every report before sharing; derived report sanitization does not make every raw artifact suitable for public release.
+## Evaluation and academic material
+
+The dashboard **Overview** shows the archived exploration and model evaluations. The exploration study contains 90 completed crawls across five strategies, two fixtures, three seeds, and three expansion caps. The model study contains 80 held-out requests across behavior analysis and validation planning. The dashboard reports both mean recall per crawl and pooled recall across target opportunities. Live runs remain in **Experiments**.
+
+Run `python scripts/check_web_research_archive.py` to check the published aggregates without rerunning the experiments. See the [reproduction guide](docs/reproducibility.md) for benchmark settings, the measurement protocol, and the published export sources.
+
+- [Final research paper](docs/paper/pCrawler_paper_houda_nour_aya.pdf)
+- [Final presentation](docs/slides/slides.pdf)
